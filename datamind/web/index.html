@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataMind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;450;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+
+<!-- ───────────────────────── upload screen ───────────────────────── -->
+<section id="landing">
+  <div class="land-wrap">
+    <div class="brand"><span class="mark"></span>DataMind</div>
+    <h1>Give it messy data.<br>Get clean data, and the truth about it.</h1>
+    <p class="lede">Six agents profile your file, propose fixes, argue with each other about which
+      ones are safe, and hand you a dashboard. Your rows never leave this machine — the agents
+      only ever see column statistics.</p>
+
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a data file to analyse">
+      <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" hidden>
+      <div class="drop-ico" aria-hidden="true">
+        <svg viewBox="0 0 48 48"><path d="M24 32V10m0 0-8 8m8-8 8 8" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 30v6a4 4 0 0 0 4 4h28a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor"
+          stroke-width="2.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="drop-main">Drop a file here, or <u>browse</u></div>
+      <div class="drop-sub">CSV · TSV · Excel · JSON · Parquet — up to 100 MB</div>
+    </div>
+
+    <div class="land-actions">
+      <button class="btn ghost" id="try-sample">Try it on a deliberately broken file</button>
+      <label class="target-inline">Target column <span class="muted">(optional)</span>
+        <input id="target" type="text" placeholder="e.g. revenue" spellcheck="false">
+      </label>
+    </div>
+    <p class="hint">Naming a target column switches on the leakage detector — it looks for columns
+      that secretly restate the answer you are trying to predict.</p>
+
+    <div class="land-feats">
+      <div><h4>Cleans</h4><p>Types, dates, currencies, duplicates, spelling variants, mixed numerals
+        — each fix previewed before it touches a row.</p></div>
+      <div><h4>Argues</h4><p>A critic agent blocks the planner's destructive ideas. Imputing a
+        column that is 77% empty gets refused, not applied.</p></div>
+      <div><h4>Corrects</h4><p>Every column pair is tested, then p-values are FDR-corrected so you
+        see real relationships instead of a wall of coincidences.</p></div>
+      <div><h4>Warns</h4><p>Simpson's paradox and target-leakage detection catch the two mistakes
+        that quietly invert conclusions.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── running screen ───────────────────────── -->
+<section id="running" hidden>
+  <div class="run-wrap">
+    <h2 class="run-title">Reading <span id="run-file" class="mono"></span></h2>
+    <ol class="agents" id="agents">
+      <li data-a="ingest"><b>Ingestor</b><span>sniffing encoding, delimiter and header row</span></li>
+      <li data-a="profile"><b>Profiler</b><span>distributions, missingness, candidate keys — no model involved</span></li>
+      <li data-a="semantic"><b>Semantic typer</b><span>what each column means in the real world</span></li>
+      <li data-a="detect"><b>Issue detector</b><span>defects with evidence and severity</span></li>
+      <li data-a="plan"><b>Planner</b><span>fixes drawn only from the operation whitelist</span></li>
+      <li data-a="critic"><b>Critic</b><span>adversarial review — blocks anything that destroys data</span></li>
+      <li data-a="analyse"><b>Analyst</b><span>relationships, paradoxes, leakage</span></li>
+    </ol>
+    <div class="run-bar"><i id="run-prog"></i></div>
+    <p class="muted" id="run-note">Nothing has been modified yet — the original file is never overwritten.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── app ───────────────────────── -->
+<section id="app" hidden>
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="mark"></span>
+      <div>
+        <div class="tb-file mono" id="tb-file"></div>
+        <div class="tb-meta" id="tb-meta"></div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="gradebox" id="tb-grade"></div>
+      <button class="btn" id="dl-clean">Download clean data</button>
+      <button class="btn ghost" id="dl-recipe">Download recipe</button>
+      <button class="btn ghost" id="new-file">New file</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="side" id="nav" aria-label="Sections"></nav>
+    <main class="main" id="main"></main>
+  </div>
+
+  <div class="applybar" id="applybar" hidden>
+    <span id="apply-text"></span>
+    <div>
+      <button class="btn ghost" id="apply-reset">Reset</button>
+      <button class="btn" id="apply-go">Apply changes</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

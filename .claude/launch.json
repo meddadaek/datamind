@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "datamind",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "datamind.server"],
+      "port": 8000
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+out/
+*.clean.csv
+*.replayed.csv
+*.recipe.json
+messy_sales.csv
+.DS_Store
+.env

@@ -25,7 +25,22 @@ class EgressGuard:
 
     def __init__(self, max_bytes: int = 60_000):
         self.forbidden: set[str] = set()
+        self.allowed: set[str] = set()
         self.max_bytes = max_bytes
+
+    def allow(self, values):
+        """Sanction specific strings the sanitisation layer deliberately exposes.
+
+        Category labels are schema, not payload: 'Enterprise' is the name of a
+        bucket the dashboard already prints on screen. Without this the guard
+        blocks its own profile summaries, and the temptation is then to weaken
+        the rule for everything - which is exactly what must not happen. An
+        explicit, narrow allow-list keeps 'no raw row value leaves' intact.
+        """
+        for v in values:
+            if v is not None:
+                self.allowed.add(str(v))
+        return self
 
     def register_frame(self, df, pii_columns, per_col: int = 400):
         for c in df.columns:
@@ -40,7 +55,7 @@ class EgressGuard:
     def check(self, payload: str):
         if len(payload.encode()) > self.max_bytes:
             raise EgressViolation(f"payload {len(payload)}B exceeds cap {self.max_bytes}B")
-        for v in self.forbidden:
+        for v in self.forbidden - self.allowed:
             if v in payload:
                 raise EgressViolation(f"raw data value would have left the machine: {v[:12]}…")
         return True

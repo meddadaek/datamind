@@ -7,3 +7,11 @@ fastapi>=0.110
 uvicorn[standard]>=0.27
 python-multipart>=0.0.9
 requests>=2.31
+scikit-image>=0.22
+opencv-python-headless>=4.9
+Pillow>=10.0
+
+# optional
+# connectorx>=0.3        # PostgreSQL / MySQL connectors
+# mcp>=1.0               # expose DataMind as an MCP server
+# ultralytics>=8.3       # YOLO instance segmentation (pulls torch)

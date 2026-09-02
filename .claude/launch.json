@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "datamind",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "C:/Users/DELL/AppData/Local/Programs/Python/Python310/python.exe",
       "runtimeArgs": ["-m", "datamind.server"],
       "port": 8000
     }

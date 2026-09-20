@@ -1,4 +1,4 @@
-/* DataMind front end — vanilla, no build step, no CDN. */
+/* Nullius front end — vanilla, no build step, no CDN. */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m =>
@@ -558,7 +558,7 @@ function pipelineDiagram() {
 function vGuide() {
   return `<div class="eyebrow">Start here</div>
     <div class="h"><h2>How this works</h2></div>
-    <p class="explain">DataMind is a data-cleaning and analysis pipeline you drive. It never hands
+    <p class="explain">Nullius is a data-cleaning and analysis pipeline you drive. It never hands
     your data to a language model, and it never changes anything you did not approve. Here is the
     whole thing in three parts: how to use it, how it works inside, and what the code looks like.</p>
 
@@ -609,7 +609,7 @@ function vGuide() {
 
     <div class="sub-h">The code</div>
     <div class="grid g2">
-      <div class="card"><h3>Structure</h3><pre class="tree"><b>datamind/</b>
+      <div class="card"><h3>Structure</h3><pre class="tree"><b>nullius/</b>
 ├── <b>core/</b>            <i>no model ever runs here</i>
 │   ├── ingest.py       <i>format, encoding, header sniffing</i>
 │   ├── profile.py      <i>statistics + semantic patterns</i>
@@ -630,10 +630,10 @@ function vGuide() {
         <p class="cap" style="margin-top:0">The web app is one entry point. The same pipeline runs
         headless, which is how you would put it in a scheduled job:</p>
         <pre class="tree" style="margin-top:var(--sp3)"><i># clean a file and write a recipe</i>
-python -m datamind.cli clean data.csv --target revenue
+python -m nullius.cli clean data.csv --target revenue
 
 <i># replay that recipe on next month's file</i>
-python -m datamind.cli replay new.csv out/data.recipe.json
+python -m nullius.cli replay new.csv out/data.recipe.json
 
 <i># optional: real model reasoning instead of rules</i>
 export HF_TOKEN=hf_xxx</pre>

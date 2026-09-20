@@ -1,4 +1,4 @@
-"""FastAPI app.  python -m datamind.server   ->  http://127.0.0.1:8000"""
+"""FastAPI app.  python -m nullius.server   ->  http://127.0.0.1:8000"""
 from __future__ import annotations
 import shutil, uuid
 from pathlib import Path
@@ -24,7 +24,7 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".bmp", ".webp", ".tif", ".tiff"}
 VIDEO_EXT = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"}
 MAX_BYTES = 200 * 1024 * 1024
 
-app = FastAPI(title="DataMind")
+app = FastAPI(title="Nullius")
 SESSIONS: dict[str, dict] = {}
 
 
@@ -243,7 +243,7 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 def main():
     import uvicorn
-    print("DataMind  ->  http://127.0.0.1:8000")
+    print("Nullius  ->  http://127.0.0.1:8000")
     uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
 
 

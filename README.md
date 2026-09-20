@@ -1,4 +1,7 @@
-# DataMind
+# Nullius
+
+> *Nullius in verba* — "take nobody’s word for it."
+> The motto of the Royal Society since 1660, and the only sensible posture toward a dataset.
 
 A multi-agent system that cleans a messy dataset, tells you what is wrong with it, and shows
 you the relationships in it — without ever sending your rows to a language model.
@@ -9,7 +12,7 @@ the rest, and hands you a dashboard, a cleaned file, and a replayable cleaning r
 
 ```bash
 pip install -r requirements.txt
-python -m datamind.server        # http://127.0.0.1:8000
+python -m nullius.server        # http://127.0.0.1:8000
 ```
 
 ---
@@ -22,7 +25,7 @@ Most "AI data cleaner" projects pipe the dataframe into the model and ask it to 
 That fails three ways at once: cost scales with row count, results are not reproducible,
 and every customer record in the file has just been sent to a third party.
 
-DataMind inverts it:
+Nullius inverts it:
 
 1. A deterministic profiler computes schema, dtypes, null patterns, cardinality,
    distributions, outliers and candidate keys.
@@ -68,7 +71,7 @@ pipeline. Re-run it on next month's file with one command. You get a data pipeli
 diff and trust, not just a cleaned CSV.
 
 ```bash
-python -m datamind.cli replay next_month.csv out/last_month.recipe.json
+python -m nullius.cli replay next_month.csv out/last_month.recipe.json
 ```
 
 **Statistical honesty.** Every column pair is tested, then p-values are corrected for
@@ -78,7 +81,7 @@ coincidences and call it insight.
 
 **Simpson's paradox detection.** A relationship that reverses inside every subgroup is the
 most dangerous thing a dashboard can display, because the headline chart does not merely
-understate the effect — it points the wrong way. DataMind checks for it on every run and
+understate the effect — it points the wrong way. Nullius checks for it on every run and
 plots the reversal.
 
 **An adversarial critic.** The planner proposes; a second agent tries to block it. Imputing
@@ -120,20 +123,20 @@ and every operation is recorded in an audit log with its effect on row and null 
 Web app:
 
 ```bash
-python -m datamind.server
+python -m nullius.server
 ```
 
 Command line:
 
 ```bash
-python -m datamind.cli clean data.csv --target revenue --out out
-python -m datamind.cli replay new_data.csv out/data.recipe.json
+python -m nullius.cli clean data.csv --target revenue --out out
+python -m nullius.cli replay new_data.csv out/data.recipe.json
 ```
 
 Generate the bundled deliberately-broken test file:
 
 ```bash
-python datamind/make_messy_data.py messy_sales.csv
+python nullius/make_messy_data.py messy_sales.csv
 ```
 
 ### Optional: agent reasoning via Hugging Face

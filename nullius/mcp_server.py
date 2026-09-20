@@ -1,11 +1,11 @@
-"""DataMind as an MCP server.
+"""Nullius as an MCP server.
 
 Run this and any MCP client — Claude Desktop, Claude Code, Cursor — can profile,
-clean and analyse a dataset through DataMind's tools. The same guarantee holds
+clean and analyse a dataset through Nullius's tools. The same guarantee holds
 across the boundary: tools return statistics, findings and file paths, never rows.
 
     pip install mcp
-    python -m datamind.mcp_server
+    python -m nullius.mcp_server
 
 Register it with a client by pointing at that command over stdio.
 """
@@ -88,12 +88,12 @@ def segment_media(path: str, engine: str = "classical", max_frames: int = 10) ->
 
 
 def list_operations() -> dict:
-    """The whitelist of cleaning operations DataMind is allowed to perform."""
+    """The whitelist of cleaning operations Nullius is allowed to perform."""
     return {"operations": O.catalogue()}
 
 
 def list_connectors() -> dict:
-    """Data sources DataMind can pull from."""
+    """Data sources Nullius can pull from."""
     return {"connectors": CX.catalogue()}
 
 
@@ -106,7 +106,7 @@ def main():
         from mcp.server.fastmcp import FastMCP
     except ImportError:
         raise SystemExit("MCP support needs the SDK:  pip install mcp")
-    app = FastMCP("datamind")
+    app = FastMCP("nullius")
     for fn in TOOLS:
         app.tool()(fn)
     app.run()

@@ -78,7 +78,7 @@ def catalogue() -> list[dict]:
 def _download(url: str, suffix: str) -> Path:
     import requests
     with requests.get(url, stream=True, timeout=60,
-                      headers={"User-Agent": "DataMind/1.0"}) as r:
+                      headers={"User-Agent": "Nullius/1.0"}) as r:
         r.raise_for_status()
         tmp = Path(tempfile.mkdtemp()) / f"download{suffix}"
         size = 0

@@ -2,9 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "datamind",
+      "name": "nullius",
       "runtimeExecutable": "C:/Users/DELL/AppData/Local/Programs/Python/Python310/python.exe",
-      "runtimeArgs": ["-m", "datamind.server"],
+      "runtimeArgs": ["-m", "nullius.server"],
       "port": 8000
     }
   ]

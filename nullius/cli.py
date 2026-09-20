@@ -1,4 +1,4 @@
-"""CLI:  python -m datamind.cli clean <file> [--target COL]   |   replay <file> <recipe.json>"""
+"""CLI:  python -m nullius.cli clean <file> [--target COL]   |   replay <file> <recipe.json>"""
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
@@ -6,7 +6,7 @@ from . import orchestrator as orch, dashboard
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="datamind")
+    ap = argparse.ArgumentParser(prog="nullius")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("clean")
     c.add_argument("file"); c.add_argument("--target", default=None)

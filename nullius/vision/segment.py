@@ -12,7 +12,7 @@ Two engines:
 
 Video is handled by sampling frames, segmenting each, and tracking region counts
 and areas over time, which turns a clip into exactly the kind of table the rest of
-DataMind already knows how to analyse.
+Nullius already knows how to analyse.
 """
 from __future__ import annotations
 import base64, io, math, time

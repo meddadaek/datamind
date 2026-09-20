@@ -677,8 +677,10 @@ function go(k) {
 
 function renderMain(keepScroll) {
   const y = keepScroll ? window.scrollY : 0;
-  $('#main').innerHTML = Object.entries(activeViews()).map(([k, v]) =>
-    `<section class="block" id="sec-${k}">${v.render()}</section>`).join('');
+  $('#main').innerHTML = Object.entries(activeViews()).map(([k, v], i) =>
+    `<section class="block" id="sec-${k}">` +
+    `<div class="sec-no">[${String(i + 1).padStart(2, '0')}]</div>` +
+    `${v.render()}</section>`).join('');
   wire();
   observe();
   animateIn();
@@ -904,7 +906,14 @@ async function loadSummary(force) {
     });
   } catch (e) { SUMMARY = { headline: 'Could not produce a brief.', paragraphs: [e.message], source: 'rules' }; }
   const host = document.getElementById('sec-ai');
-  if (host) { host.innerHTML = vAI(); wireAI(); }
+  if (host) {
+    // The brief re-renders its own section once the summary lands. Rewriting
+    // innerHTML wholesale dropped the [0N] marker the shell had injected, so
+    // this section alone lost its number. Carry it across.
+    const no = host.querySelector('.sec-no');
+    host.innerHTML = (no ? no.outerHTML : '') + vAI();
+    wireAI();
+  }
 }
 
 function wireAI() {

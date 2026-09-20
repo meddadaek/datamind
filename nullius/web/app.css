@@ -616,3 +616,73 @@ select{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r-m
   .tb-right .btn.ghost{display:none}
   .aipill{display:none}
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Dashboard, spoken in the landing's voice
+
+   Until now only the palette and the h2 face had crossed over; everything else
+   was still the earlier design. The report is the product, so it should read as
+   the same object as the page that introduces it: monospace as the body voice,
+   the small-caps serif reserved for headings and headline figures, sections
+   numbered with the same [0N] device, and the instrument's ruling behind it.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#app{
+  font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:13px;letter-spacing:-.01em;
+}
+#app .explain,#app .cap,#app .fix-why,#app .qa .a,#app .ai-quote,#app .slab p{
+  font-family:"JetBrains Mono",ui-monospace,monospace;line-height:1.7;
+}
+#app .kpi .l,#app .side button,#app th,#app .chip,#app .eyebrow,#app .sub-h,
+#app .card>h3,#app .colstat,#app .legend,#app .catrow{
+  font-family:"JetBrains Mono",ui-monospace,monospace;
+}
+/* headline figures take the serif, as they do on the landing */
+#app .kpi .v,#app .gradebox b,#app .seg-stat b,#app .wx-n{
+  font-family:"Playfair Display SC","Playfair Display",Georgia,serif;
+  font-weight:400;letter-spacing:0;
+}
+#app .kpi .v{font-size:32px}
+#app .kpi .l{font-size:10px;letter-spacing:.16em}
+#app .card>h3{font-size:10.5px;letter-spacing:.16em}
+#app h3{font-family:"Playfair Display SC","Playfair Display",Georgia,serif;
+  font-weight:400;letter-spacing:0}
+#app .ai-quote{font-family:"Playfair Display SC","Playfair Display",Georgia,serif;
+  font-weight:400;font-size:21px;line-height:1.3;letter-spacing:0}
+
+/* the instrument's ruling, behind the report as it is behind the landing */
+.main{position:relative}
+.main::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(to right, var(--hair-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hair-soft) 1px, transparent 1px);
+  background-size:88px 88px;
+  mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);
+}
+.main>*{position:relative;z-index:1}
+
+/* numbered sections, same device as the landing */
+#main .block{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 20px}
+#main .block>.sec-no{
+  grid-column:1;grid-row:1;font-size:10.5px;letter-spacing:.14em;
+  color:var(--ink-tertiary);font-variant-numeric:tabular-nums;padding-top:5px;
+}
+#main .block>:not(.sec-no){grid-column:2}
+@media(max-width:880px){
+  #main .block{grid-template-columns:1fr}
+  #main .block>.sec-no{grid-column:1;margin-bottom:4px}
+  #main .block>:not(.sec-no){grid-column:1}
+}
+
+/* sidebar reads as an index rather than an app menu */
+.side button{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.side .sep{font-size:9.5px;letter-spacing:.18em}
+.side .n{font-size:10px}
+
+/* tables carry data, so they stay mono and tabular throughout */
+#app td,#app th{font-variant-numeric:tabular-nums}
+#app td{font-size:12px}

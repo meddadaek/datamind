@@ -42,16 +42,16 @@ function rng(seed) {
 /* ────────────────────────────── hero point field ────────────────────────── */
 function heroField(canvas) {
   const ctx = canvas.getContext('2d');
-  const COLS = 34, ROWS = 17, LAYERS = 3, N = COLS * ROWS * LAYERS;
+  const COLS = 24, ROWS = 20, LAYERS = 3, N = COLS * ROWS * LAYERS;
   const rand = rng(7);
   const pts = [];
   for (let l = 0; l < LAYERS; l++)
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         const clean = {
-          x: (c - (COLS - 1) / 2) * 21,
-          y: (r - (ROWS - 1) / 2) * 21,
-          z: (l - (LAYERS - 1) / 2) * 84,
+          x: (c - (COLS - 1) / 2) * 19,
+          y: (r - (ROWS - 1) / 2) * 19,
+          z: (l - (LAYERS - 1) / 2) * 76,
         };
         const bad = rand() < 0.15;
         pts.push({
@@ -86,12 +86,17 @@ function heroField(canvas) {
     tmy = (e.clientY / innerHeight - 0.5) * 2;
   }, { passive: true });
 
-  const FOCAL = 640;
+  const FOCAL = 820;
+  let fade = 1;
   const start = performance.now();
   let raf = 0;
 
   function frame(now) {
     const t = (now - start) / 1000;
+    /* The field recedes as the page scrolls away from it, so the hero hands
+       over to the sections instead of simply being cut off. */
+    const past = Math.max(0, Math.min(1, scrollY / Math.max(1, innerHeight * 0.9)));
+    const fade = 1 - past;
     /* dwell on the ordered lattice; scatter only briefly */
     const u = (t % 14) / 14;
     let s = u < 0.15 ? 1 - u / 0.15
@@ -102,7 +107,8 @@ function heroField(canvas) {
 
     mx += (tmx - mx) * 0.04;
     my += (tmy - my) * 0.04;
-    const yaw = t * 0.11 + mx * 0.45, pitch = -0.2 + my * 0.24;
+    const yaw = t * 0.11 + mx * 0.45 + past * 0.35;
+    const pitch = -0.2 + my * 0.24 - past * 0.18;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
 
     ctx.clearRect(0, 0, W, H);
@@ -119,7 +125,7 @@ function heroField(canvas) {
       const z = p.dirty.z + (p.clean.z - p.dirty.z) * k;
       const rx = x * cy - z * sy, rz = x * sy + z * cy;
       const ry = y * cp - rz * sp, rz2 = y * sp + rz * cp;
-      const d = FOCAL + rz2;
+      const d = FOCAL + rz2 + past * 420;
       if (d < 60) continue;
       const sc = FOCAL / d;
       const o = { sx: cx + rx * sc, sy: cyp + ry * sc, s: sc, z: rz2, bad: p.bad, k };
@@ -153,11 +159,22 @@ function heroField(canvas) {
     drawn.sort((a, b) => b.z - a.z);
     for (const p of drawn) {
       const broken = p.bad && p.k < 0.8;
+      /* Depth is carried by contrast, not uniform dimming: points near the
+         camera read clearly while the far plane falls away. Flat opacity made
+         the whole field mush, which is why it looked thin. */
+      const depth = Math.max(0, Math.min(1, (p.s - 0.55) / 0.9));
       ctx.fillStyle = broken ? P.bad : (p.k > 0.5 ? P.accent : P.dim);
-      ctx.globalAlpha = Math.min(0.55, p.s * 0.5) * (broken ? 0.85 : 0.42);
+      ctx.globalAlpha = (0.10 + depth * 0.72) * (broken ? 1 : 0.68) * fade;
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, Math.max(0.5, p.s * (broken ? 2.2 : 1.6)), 0, 6.2832);
+      ctx.arc(p.sx, p.sy, Math.max(0.6, p.s * (broken ? 2.8 : 2.0)), 0, 6.2832);
       ctx.fill();
+      /* a defect glows while it is still wrong */
+      if (broken && depth > 0.35) {
+        ctx.globalAlpha = 0.16 * depth * fade;
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, p.s * 7, 0, 6.2832);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     raf = requestAnimationFrame(frame);
@@ -166,6 +183,7 @@ function heroField(canvas) {
   if (RM) { frame(performance.now() + 9000); cancelAnimationFrame(raf); }
   else {
     raf = requestAnimationFrame(frame);
+    addEventListener('scroll', () => { if (!raf) frame(performance.now()); }, { passive: true });
     new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting && !raf) raf = requestAnimationFrame(frame);
       else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }

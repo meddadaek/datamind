@@ -134,31 +134,49 @@
 .l-link.boxed{border-color:var(--l-rule);color:var(--l-ink-2)}
 .l-link.boxed:hover{border-color:var(--l-accent-dim);color:var(--l-accent)}
 
-/* ── hero ───────────────────────────────────────────────────────────────── */
+/* ── hero ───────────────────────────────────────────────────────────────────
+   Copy left, instrument right. Centring the type over a full-bleed field meant
+   the two were always fighting; separating them lets the field be as present as
+   it wants to be while the type stays perfectly clean. */
 .l-hero{
   min-height:calc(100svh - 58px);
-  display:flex;flex-direction:column;justify-content:center;align-items:center;
-  text-align:center;padding:72px 28px 96px;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);
+  gap:clamp(24px,5vw,72px);align-items:center;
+  max-width:1180px;margin:0 auto;padding:64px 28px 104px;position:relative;
 }
-#hero-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
-.l-hero>*{position:relative;z-index:1}
-.l-hero .display{font-size:clamp(38px,7.2vw,88px);margin:22px 0 0}
-.l-hero .sub{margin:22px auto 0;color:var(--l-ink-2);font-size:15px;max-width:52ch}
-/* The field is atmosphere, not content: a radial veil sits between it and the
-   type so the headline never has to fight the points behind it. */
+.hero-copy{min-width:0}
+.l-hero .display{font-size:clamp(38px,5.6vw,74px);margin:20px 0 0;text-align:left}
+.l-hero .sub{margin:20px 0 0;color:var(--l-ink-2);font-size:15px;max-width:44ch}
+
+.hero-visual{
+  position:relative;margin:0;min-width:0;aspect-ratio:1/1;
+  border:1px solid var(--l-rule);border-radius:3px;overflow:hidden;
+  background:color-mix(in srgb,var(--l-panel) 40%,transparent);
+}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the field fades at its own edges instead of behind the headline */
 .hero-fade{
-  position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(56% 42% at 50% 44%, var(--l-canvas) 0%,
-      color-mix(in srgb,var(--l-canvas) 88%,transparent) 42%,
-      color-mix(in srgb,var(--l-canvas) 30%,transparent) 70%, transparent 88%),
-    linear-gradient(to bottom, var(--l-canvas) 0%, transparent 16%,
-      transparent 68%, var(--l-canvas) 96%);
+  position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(70% 70% at 50% 50%,transparent 42%,
+    color-mix(in srgb,var(--l-canvas) 55%,transparent) 78%,var(--l-canvas) 100%);
+}
+.hero-visual figcaption{
+  position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;
+  gap:14px;padding:10px 14px;border-top:1px solid var(--l-rule);
+  background:color-mix(in srgb,var(--l-canvas) 72%,transparent);backdrop-filter:blur(6px);
+  font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--l-ink-3);
+}
+.hero-visual .hv-bad{color:var(--l-bad);font-weight:500}
+
+@media(max-width:940px){
+  .l-hero{grid-template-columns:1fr;gap:34px;padding:52px 20px 84px}
+  .hero-visual{aspect-ratio:16/11;order:2}
+  .hero-copy{order:1}
 }
 
 /* the command / CTA block, framed like a terminal field */
-.l-cmd{margin:44px auto 0;width:100%;max-width:560px}
-.l-cmd-tabs{display:flex;gap:22px;justify-content:center;margin-bottom:14px}
+.l-cmd{margin:34px 0 0;width:100%;max-width:520px}
+.l-cmd-tabs{display:flex;gap:20px;margin-bottom:12px}
 .l-cmd-tabs button{
   background:none;border:0;border-bottom:1px solid transparent;padding:4px 1px;
   font:inherit;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
@@ -183,7 +201,7 @@
 .l-cmd-row svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
 
 .hero-meta{
-  display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:52px;
+  display:flex;gap:28px;flex-wrap:wrap;margin-top:38px;
   font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--l-ink-3);
 }
 .hero-meta b{color:var(--l-ink);font-weight:500;font-variant-numeric:tabular-nums}
@@ -454,3 +472,73 @@
 .connect-state.live .led{background:var(--l-accent);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--l-accent) 22%,transparent)}
 .connect-note{font-size:11.5px;color:var(--l-ink-3);line-height:1.55;margin:12px 0 0}
+
+/* ── statements ─────────────────────────────────────────────────────────────
+   Not sections. They carry no eyebrow, no number and no figure, which is the
+   point: after five identically-shaped sections the reader needs the rhythm
+   broken, not another one of the same. */
+.statement{
+  border-top:1px solid var(--l-rule);
+  padding:clamp(80px,12vw,150px) 28px;
+  background:color-mix(in srgb,var(--l-panel) 45%,transparent);
+  text-align:center;
+}
+.statement.alt{background:transparent}
+.statement .display{
+  max-width:940px;margin:0 auto;
+  font-size:clamp(25px,4.2vw,50px);line-height:1.14;
+}
+
+/* ── rhythm ─────────────────────────────────────────────────────────────────
+   Alternating grounds and varied vertical measure, so scrolling does not feel
+   like the same block repeating. */
+.l-sec:nth-of-type(even){background:color-mix(in srgb,var(--l-panel) 38%,transparent)}
+.l-sec:nth-of-type(3n){padding-top:clamp(78px,11vw,140px)}
+
+/* ── "do you need a model" proportion ───────────────────────────────────── */
+.need-bar{grid-column:2;margin-bottom:22px}
+@media(max-width:720px){.need-bar{grid-column:1}}
+.nb-track{display:flex;height:40px;border:1px solid var(--l-rule);border-radius:3px;
+  overflow:hidden}
+.nb-track i{display:flex;align-items:center;padding:0 14px;font-style:normal;
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  overflow:hidden;width:var(--w);transform-origin:left}
+.nb-free{background:color-mix(in srgb,var(--l-ink-3) 16%,transparent);color:var(--l-ink-2)}
+.nb-paid{background:color-mix(in srgb,var(--l-accent) 16%,transparent);color:var(--l-accent);
+  border-left:1px solid var(--l-rule)}
+.anim-on .seen .nb-track i{animation:nbGrow .85s cubic-bezier(.19,1,.22,1)}
+@keyframes nbGrow{from{transform:scaleX(.02)}}
+.nb-key{display:flex;gap:20px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;
+  color:var(--l-ink-3)}
+.nb-key span{display:flex;align-items:center;gap:8px}
+.sw.n{background:var(--l-ink-3)}
+
+/* ── pipeline ladder, given a spine ─────────────────────────────────────────
+   It was a list of seven text rows, which is the most text-heavy block on the
+   page. A spine runs down the rung numbers and changes colour where the model
+   enters and leaves, so the shape of the pipeline is visible before a word of
+   it is read. */
+.ladder{position:relative}
+.ladder::before{
+  content:"";position:absolute;left:30px;top:22px;bottom:22px;width:1px;
+  background:linear-gradient(var(--l-ink-3) 0 26%,var(--l-accent) 26% 82%,
+    var(--l-ink-3) 82% 100%);opacity:.5;
+}
+.rung{position:relative}
+.rung::before{
+  content:"";position:absolute;left:26px;top:19px;width:9px;height:9px;
+  border-radius:50%;background:var(--l-canvas);
+  border:1.5px solid var(--l-ink-3);z-index:1;
+}
+.rung:has(em.ai)::before{border-color:var(--l-accent)}
+.rung.stop::before{border-color:var(--l-warn);background:var(--l-warn)}
+.rung.lit::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--l-accent) 16%,transparent)}
+.rung{grid-template-columns:52px minmax(0,1fr) auto;padding-left:0}
+.rung i{padding-left:0;text-align:right;padding-right:4px}
+@media(max-width:560px){
+  .ladder::before,.rung::before{display:none}
+  .rung{grid-template-columns:40px minmax(0,1fr) auto}
+}
+
+/* the two capability slabs sit under the proportion bar and can be tighter */
+.slab li{padding:6px 0 6px 18px;font-size:12px}

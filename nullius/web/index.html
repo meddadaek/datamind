@@ -6,8 +6,8 @@
 <title>Nullius — take nobody’s word for it</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
-<link rel="stylesheet" href="/static/app.css?v=30">
-<link rel="stylesheet" href="/static/landing.css?v=30">
+<link rel="stylesheet" href="/static/app.css?v=34">
+<link rel="stylesheet" href="/static/landing.css?v=34">
 <script>
   try { const t = localStorage.getItem('dm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
@@ -30,39 +30,50 @@
 
   <!-- ── hero ── -->
   <div class="l-hero">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-fade" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <div class="eyebrow-m">Nullius in verba</div>
+      <h1 class="display">Take nobody&rsquo;s<br><span class="on">word for it.</span></h1>
+      <p class="sub">Seven agents check whether your data is telling the truth &mdash;
+        and your rows never leave this machine.</p>
 
-    <div class="eyebrow-m">Nullius in verba</div>
-    <h1 class="display">Take nobody&rsquo;s<br><span class="on">word for it.</span></h1>
-    <p class="sub">Seven agents check whether your data is telling the truth &mdash;
-      and your rows never leave this machine.</p>
-
-    <div class="l-cmd">
-      <div class="l-cmd-tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-cmd="python -m nullius.server">Web app</button>
-        <button role="tab" aria-selected="false" data-cmd="python -m nullius.cli clean data.csv --target revenue">CLI</button>
-        <button role="tab" aria-selected="false" data-cmd="python -m nullius.mcp_server">MCP server</button>
+      <div class="l-cmd">
+        <div class="l-cmd-tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-cmd="python -m nullius.server">Web app</button>
+          <button role="tab" aria-selected="false" data-cmd="python -m nullius.cli clean data.csv --target revenue">CLI</button>
+          <button role="tab" aria-selected="false" data-cmd="python -m nullius.mcp_server">MCP server</button>
+        </div>
+        <div class="l-cmd-row">
+          <code id="cmd-text">python -m nullius.server</code>
+          <button id="cmd-copy" aria-label="Copy command">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="12" height="12" rx="2"/>
+              <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="l-cmd-row">
-        <code id="cmd-text">python -m nullius.server</code>
-        <button id="cmd-copy" aria-label="Copy command">
-          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="12" height="12" rx="2"/>
-            <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-        </button>
+
+      <div class="hero-meta">
+        <span><b>0</b> rows sent to a model</span>
+        <span><b>25</b> whitelisted operations</span>
+        <span><b>7</b> agents</span>
+        <span><b>100%</b> offline</span>
       </div>
     </div>
 
-    <div class="hero-meta">
-      <span><b>0</b> rows sent to a model</span>
-      <span><b>25</b> whitelisted operations</span>
-      <span><b>7</b> agents</span>
-      <span><b>100%</b> offline capable</span>
-    </div>
+    <figure class="hero-visual">
+      <canvas id="hero-canvas" aria-label="A dirty data cloud collapsing into an ordered lattice"></canvas>
+      <div class="hero-fade" aria-hidden="true"></div>
+      <figcaption><span>Live &mdash; 1,440 cells</span><span>defects <b class="hv-bad">repairing</b></span></figcaption>
+    </figure>
 
     <div class="cue" aria-hidden="true"><s></s>scroll</div>
   </div>
+
+  <!-- a statement, not a section: breaks the rhythm before the argument starts -->
+  <aside class="statement" data-reveal>
+    <p class="display">A number that points the wrong way<br>
+      is worse than <span class="on">no number at all.</span></p>
+  </aside>
 
   <!-- ── 01 the problem ── -->
   <section class="l-sec" data-reveal>
@@ -262,6 +273,10 @@
     </div>
   </section>
 
+  <aside class="statement alt" data-reveal>
+    <p class="display">The model proposes.<br><span class="on">Code decides.</span></p>
+  </aside>
+
   <!-- ── 05 do you need a model ── -->
   <section class="l-sec" id="sec-model" data-reveal>
     <div class="l-in">
@@ -274,6 +289,15 @@
           not a dependency &mdash; and the interface always tells you which one wrote what you
           are reading.</p>
       </div>
+      <div class="need-bar" data-reveal>
+        <div class="nb-track">
+          <i class="nb-free" style="--w:60%"><span>6 capabilities need no model</span></i>
+          <i class="nb-paid" style="--w:40%"><span>4 are better with one</span></i>
+        </div>
+        <div class="nb-key"><span><i class="sw n"></i>works offline, no account</span>
+          <span><i class="sw a"></i>improved by a model</span></div>
+      </div>
+
       <div class="two" data-reveal>
         <div class="slab">
           <h3>Works with no model</h3><span class="tag">default &middot; no account &middot; no network</span>
@@ -613,7 +637,7 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=30"></script>
-<script src="/static/landing.js?v=30"></script>
+<script src="/static/app.js?v=34"></script>
+<script src="/static/landing.js?v=34"></script>
 </body>
 </html>

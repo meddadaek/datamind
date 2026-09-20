@@ -1,66 +1,84 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Landing experience — hero field, scroll choreography, connector flow.
+   Nullius — landing motion.
 
-   The hero is a real 3-D point field rendered to a canvas with a hand-written
-   perspective projection: no WebGL, no library, nothing loaded over the network.
-   It is not decoration. It shows the product's actual job — a cloud of dirty,
-   mistyped, duplicated points collapsing into an ordered lattice, defects turning
-   from red to teal as they snap into place — so the first thing a visitor sees is
-   the thing the tool does.
+   The reference (waku.one) draws its imagery as point clouds that assemble and
+   dissolve as you scroll. We borrow the technique and change what it draws: each
+   figure here is a real analytical output — the coincidences a naive tool would
+   report, a Simpson's paradox reversing, the egress boundary, a segmentation —
+   rendered as thousands of points that resolve out of noise as the figure enters
+   the viewport. The imagery is the argument, not decoration.
+
+   No WebGL, no library, nothing fetched. Canvas 2D and a hand-written projection.
    ═══════════════════════════════════════════════════════════════════════════ */
+
+(function () {
+'use strict';
 
 const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* ────────────────────────────── 3-D hero field ───────────────────────────── */
-function heroField(canvas) {
-  const ctx = canvas.getContext('2d', { alpha: true });
-  const COLS = 30, ROWS = 16, LAYERS = 3;
-  const N = COLS * ROWS * LAYERS;
-  const pts = [];
+/* palette is read from CSS so the figures follow the theme */
+function pal() {
+  const c = getComputedStyle(document.documentElement);
+  const v = n => c.getPropertyValue(n).trim();
+  return {
+    accent: v('--l-accent') || '#2fd0bd',
+    dim: v('--l-ink-3') || '#6e7479',
+    bad: v('--l-bad') || '#ff6c86',
+    warn: v('--l-warn') || '#e0a44a',
+    rule: v('--l-rule') || '#2e3031',
+    ink: v('--l-ink') || '#d3d7da',
+  };
+}
 
-  // Two poses for every point: where it lands when the data is clean (a lattice,
-  // i.e. a table), and where it sits while the data is dirty (noise).
-  for (let l = 0; l < LAYERS; l++) {
-    for (let r = 0; r < ROWS; r++) {
+/* deterministic noise so a figure looks identical on every reload */
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/* ────────────────────────────── hero point field ────────────────────────── */
+function heroField(canvas) {
+  const ctx = canvas.getContext('2d');
+  const COLS = 34, ROWS = 17, LAYERS = 3, N = COLS * ROWS * LAYERS;
+  const rand = rng(7);
+  const pts = [];
+  for (let l = 0; l < LAYERS; l++)
+    for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) {
         const clean = {
-          x: (c - (COLS - 1) / 2) * 22,
-          y: (r - (ROWS - 1) / 2) * 22,
-          z: (l - (LAYERS - 1) / 2) * 86,
+          x: (c - (COLS - 1) / 2) * 21,
+          y: (r - (ROWS - 1) / 2) * 21,
+          z: (l - (LAYERS - 1) / 2) * 84,
         };
-        const bad = Math.random() < 0.17;          // a defective cell
-        const dirty = {
-          x: clean.x + (Math.random() - 0.5) * (bad ? 260 : 74),
-          y: clean.y + (Math.random() - 0.5) * (bad ? 210 : 60),
-          z: clean.z + (Math.random() - 0.5) * (bad ? 300 : 110),
-        };
-        pts.push({ clean, dirty, bad, c, r, l, seed: Math.random() * 6.28 });
+        const bad = rand() < 0.15;
+        pts.push({
+          clean, bad, c, r, l, seed: rand() * 6.28,
+          dirty: {
+            x: clean.x + (rand() - 0.5) * (bad ? 280 : 78),
+            y: clean.y + (rand() - 0.5) * (bad ? 220 : 62),
+            z: clean.z + (rand() - 0.5) * (bad ? 320 : 120),
+          },
+        });
       }
-    }
-  }
 
-  let W = 0, H = 0, dpr = 1;
-  function size() {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    const r = canvas.getBoundingClientRect();
-    W = r.width; H = r.height;
+  let W = 0, H = 0;
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const b = canvas.getBoundingClientRect();
+    W = b.width; H = b.height;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
+  };
   size();
   addEventListener('resize', size);
 
-  const css = getComputedStyle(document.documentElement);
-  let accent = css.getPropertyValue('--accent').trim() || '#27c3b2';
-  let bad = css.getPropertyValue('--bad').trim() || '#ff6c86';
-  let ink = css.getPropertyValue('--ink-tertiary').trim() || '#5e696e';
-  new MutationObserver(() => {
-    const c2 = getComputedStyle(document.documentElement);
-    accent = c2.getPropertyValue('--accent').trim();
-    bad = c2.getPropertyValue('--bad').trim();
-    ink = c2.getPropertyValue('--ink-tertiary').trim();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let P = pal();
+  new MutationObserver(() => { P = pal(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   let mx = 0, my = 0, tmx = 0, tmy = 0;
   addEventListener('pointermove', e => {
@@ -68,79 +86,64 @@ function heroField(canvas) {
     tmy = (e.clientY / innerHeight - 0.5) * 2;
   }, { passive: true });
 
-  const FOCAL = 620;
-  let start = performance.now(), raf = 0;
+  const FOCAL = 640;
+  const start = performance.now();
+  let raf = 0;
 
   function frame(now) {
-    const time = (now - start) / 1000;
-    // The loop dwells on the CLEAN lattice and only briefly scatters. A visitor
-    // glancing at the page should mostly see the ordered table with defects being
-    // repaired, not a noise cloud - the ordered state is the product's promise.
-    const P = 13;                                        // seconds per loop
-    const u = (time % P) / P;
-    let settle;
-    if (u < 0.16) settle = 1 - u / 0.16;                 // fall apart, fast
-    else if (u < 0.30) settle = 0;                       // hold the mess briefly
-    else if (u < 0.55) settle = (u - 0.30) / 0.25;       // rebuild
-    else settle = 1;                                     // hold the lattice
-    settle = settle * settle * (3 - 2 * settle);
+    const t = (now - start) / 1000;
+    /* dwell on the ordered lattice; scatter only briefly */
+    const u = (t % 14) / 14;
+    let s = u < 0.15 ? 1 - u / 0.15
+      : u < 0.28 ? 0
+        : u < 0.52 ? (u - 0.28) / 0.24
+          : 1;
+    s = s * s * (3 - 2 * s);
 
-    mx += (tmx - mx) * 0.045;
-    my += (tmy - my) * 0.045;
-
-    const yaw = time * 0.13 + mx * 0.5;
-    const pitch = -0.22 + my * 0.28;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw);
-    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    mx += (tmx - mx) * 0.04;
+    my += (tmy - my) * 0.04;
+    const yaw = t * 0.11 + mx * 0.45, pitch = -0.2 + my * 0.24;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
 
     ctx.clearRect(0, 0, W, H);
-    const cxp = W / 2, cyp = H / 2;
-    const drawn = [];
+    const cx = W / 2, cyp = H / 2, drawn = [];
 
     for (let i = 0; i < N; i++) {
       const p = pts[i];
       p.proj = null;
-      // points settle at slightly different times, which reads as a wave
       const lag = 0.72 + 0.28 * Math.sin(p.seed);
-      const k = Math.max(0, Math.min(1, (settle - (1 - lag)) / lag));
-      const jitter = (1 - k) * Math.sin(time * 1.7 + p.seed) * 3;
-
-      let x = p.dirty.x + (p.clean.x - p.dirty.x) * k + jitter;
-      let y = p.dirty.y + (p.clean.y - p.dirty.y) * k;
-      let z = p.dirty.z + (p.clean.z - p.dirty.z) * k;
-
-      const rx = x * cy - z * sy;
-      const rz = x * sy + z * cy;
-      const ry = y * cp - rz * sp;
-      const rz2 = y * sp + rz * cp;
-
+      const k = Math.max(0, Math.min(1, (s - (1 - lag)) / lag));
+      const jit = (1 - k) * Math.sin(t * 1.6 + p.seed) * 3;
+      const x = p.dirty.x + (p.clean.x - p.dirty.x) * k + jit;
+      const y = p.dirty.y + (p.clean.y - p.dirty.y) * k;
+      const z = p.dirty.z + (p.clean.z - p.dirty.z) * k;
+      const rx = x * cy - z * sy, rz = x * sy + z * cy;
+      const ry = y * cp - rz * sp, rz2 = y * sp + rz * cp;
       const d = FOCAL + rz2;
       if (d < 60) continue;
-      const s = FOCAL / d;
-      const proj = { sx: cxp + rx * s, sy: cyp + ry * s, s, z: rz2, bad: p.bad, k, i };
-      p.proj = proj;
-      drawn.push(proj);
+      const sc = FOCAL / d;
+      const o = { sx: cx + rx * sc, sy: cyp + ry * sc, s: sc, z: rz2, bad: p.bad, k };
+      p.proj = o;
+      drawn.push(o);
     }
 
-    // Edges between lattice neighbours, fading in as the cloud settles. This is
-    // what makes the point field read as a table rather than as noise: the grid
-    // only exists once the data is clean.
-    const grid = Math.max(0, (settle - 0.42) / 0.58);
+    /* lattice edges appear only once the data is clean */
+    const grid = Math.max(0, (s - 0.45) / 0.55);
     if (grid > 0.02) {
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 0.7;
-      ctx.globalAlpha = grid * 0.22;
+      ctx.strokeStyle = P.accent;
+      ctx.lineWidth = 0.6;
+      ctx.globalAlpha = grid * 0.075;
       ctx.beginPath();
       for (let i = 0; i < N; i++) {
         const p = pts[i];
-        if (!p.proj || p.l !== 1) continue;              // middle layer only
-        if (p.c < COLS - 1) {
-          const q = pts[i + 1];
-          if (q && q.proj) { ctx.moveTo(p.proj.sx, p.proj.sy); ctx.lineTo(q.proj.sx, q.proj.sy); }
+        if (!p.proj || p.l !== 1) continue;
+        if (p.c < COLS - 1 && pts[i + 1].proj) {
+          ctx.moveTo(p.proj.sx, p.proj.sy);
+          ctx.lineTo(pts[i + 1].proj.sx, pts[i + 1].proj.sy);
         }
-        if (p.r < ROWS - 1) {
-          const q = pts[i + COLS];
-          if (q && q.proj) { ctx.moveTo(p.proj.sx, p.proj.sy); ctx.lineTo(q.proj.sx, q.proj.sy); }
+        if (p.r < ROWS - 1 && pts[i + COLS] && pts[i + COLS].proj) {
+          ctx.moveTo(p.proj.sx, p.proj.sy);
+          ctx.lineTo(pts[i + COLS].proj.sx, pts[i + COLS].proj.sy);
         }
       }
       ctx.stroke();
@@ -149,80 +152,268 @@ function heroField(canvas) {
 
     drawn.sort((a, b) => b.z - a.z);
     for (const p of drawn) {
-      const alpha = Math.max(0.06, Math.min(0.95, p.s * 0.9));
-      const rad = Math.max(0.8, p.s * (p.bad && p.k < 0.82 ? 3.1 : 2.4));
-      // a defect stays red until it snaps into the lattice, then turns accent
-      ctx.fillStyle = p.bad && p.k < 0.82 ? bad : (p.k > 0.5 ? accent : ink);
-      ctx.globalAlpha = alpha * (p.bad && p.k < 0.82 ? 0.95 : 0.72);
+      const broken = p.bad && p.k < 0.8;
+      ctx.fillStyle = broken ? P.bad : (p.k > 0.5 ? P.accent : P.dim);
+      ctx.globalAlpha = Math.min(0.55, p.s * 0.5) * (broken ? 0.85 : 0.42);
       ctx.beginPath();
-      ctx.arc(p.sx, p.sy, rad, 0, 6.2832);
+      ctx.arc(p.sx, p.sy, Math.max(0.5, p.s * (broken ? 2.2 : 1.6)), 0, 6.2832);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
     raf = requestAnimationFrame(frame);
   }
 
-  if (RM) {
-    // reduced motion: draw the settled lattice once, no loop
-    start = performance.now() - 2750;
-    frame(performance.now());
-    cancelAnimationFrame(raf);
-  } else {
+  if (RM) { frame(performance.now() + 9000); cancelAnimationFrame(raf); }
+  else {
     raf = requestAnimationFrame(frame);
-    // stop burning frames when the hero is off screen
-    new IntersectionObserver(es => {
-      es.forEach(e => {
-        if (e.isIntersecting && !raf) raf = requestAnimationFrame(frame);
-        else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
-      });
-    }, { threshold: 0 }).observe(canvas);
+    new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !raf) raf = requestAnimationFrame(frame);
+      else if (!e.isIntersecting && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }), { threshold: 0 }).observe(canvas);
   }
 }
 
-/* ─────────────────────────── scroll choreography ─────────────────────────── */
-function scrollReveal() {
+/* ──────────────────────────── figure builders ────────────────────────────
+   Each returns { pts, lines } in a 0..1 normalised box. `c` selects the
+   colour: 0 muted, 1 accent, 2 bad, 3 warn.                                  */
+
+const FIGS = {
+  /* 55 tested pairs; 41 are noise, 14 survive correction */
+  coincidence() {
+    const rand = rng(11), pts = [];
+    for (let i = 0; i < 55; i++) {
+      const survives = i < 14;
+      const cx = 0.08 + rand() * 0.84, cy = 0.12 + rand() * 0.76;
+      const n = survives ? 46 : 26;
+      for (let k = 0; k < n; k++) {
+        const a = rand() * 6.2832, r = Math.sqrt(rand()) * (survives ? 0.028 : 0.019);
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 1.4, c: survives ? 1 : 0 });
+      }
+    }
+    return { pts, lines: [] };
+  },
+
+  /* The money figure: each group descends while the overall trend climbs.
+
+     Coordinates here are CANVAS space, where y grows downward. A satisfaction
+     score that falls therefore has an INCREASING y. Writing the real-world
+     slopes directly renders the figure upside down and tells the opposite
+     story - which is precisely the inversion this section is about. */
+  paradox() {
+    const rand = rng(23), pts = [];
+    const groups = [
+      /* low discount, middling satisfaction, falling  → starts higher up, drifts down */
+      { x0: 0.06, x1: 0.42, y0: 0.44, y1: 0.63, c: 1 },
+      /* high discount, high satisfaction, also falling → sits above group one */
+      { x0: 0.56, x1: 0.94, y0: 0.15, y1: 0.34, c: 3 },
+    ];
+    for (const g of groups)
+      for (let i = 0; i < 300; i++) {
+        const t = rand();
+        const x = g.x0 + t * (g.x1 - g.x0);
+        const y = g.y0 + t * (g.y1 - g.y0) + (rand() - 0.5) * 0.085;
+        pts.push({ x, y: Math.max(0.05, Math.min(0.93, y)), c: g.c });
+      }
+    return {
+      pts,
+      lines: [
+        { x0: 0.06, y0: 0.44, x1: 0.42, y1: 0.63, c: 1, w: 2 },
+        { x0: 0.56, y0: 0.15, x1: 0.94, y1: 0.34, c: 3, w: 2 },
+        /* the headline trend, climbing across the whole cloud */
+        { x0: 0.04, y0: 0.60, x1: 0.96, y1: 0.20, c: 2, w: 2, dash: [7, 6] },
+      ],
+    };
+  },
+
+  /* rows stay behind the boundary; only statistics cross it */
+  boundary() {
+    const rand = rng(41), pts = [];
+    for (let r = 0; r < 16; r++)
+      for (let c = 0; c < 22; c++)
+        pts.push({
+          x: 0.04 + c * 0.0165 + (rand() - 0.5) * 0.004,
+          y: 0.10 + r * 0.05 + (rand() - 0.5) * 0.006,
+          c: 0,
+        });
+    for (let i = 0; i < 5; i++) {
+      const cy = 0.20 + i * 0.15;
+      for (let k = 0; k < 90; k++) {
+        const a = rand() * 6.2832, rr = Math.sqrt(rand()) * 0.035;
+        pts.push({ x: 0.80 + Math.cos(a) * rr, y: cy + Math.sin(a) * rr, c: 1 });
+      }
+    }
+    return {
+      pts,
+      lines: [{ x0: 0.58, y0: 0.02, x1: 0.58, y1: 0.98, c: 1, w: 1, dash: [5, 6] }],
+    };
+  },
+
+  /* segmentation: a frame resolving into labelled regions */
+  segment() {
+    const rand = rng(67), pts = [];
+    const shapes = [
+      { kind: 'rect', x: 0.06, y: 0.16, w: 0.26, h: 0.56, c: 1, n: 900 },
+      { kind: 'circ', cx: 0.54, cy: 0.36, r: 0.17, c: 3, n: 820 },
+      { kind: 'tri', a: [0.46, 0.92], b: [0.72, 0.60], c2: [0.94, 0.90], c: 2, n: 620 },
+    ];
+    for (const s of shapes)
+      for (let i = 0; i < s.n; i++) {
+        if (s.kind === 'rect') pts.push({ x: s.x + rand() * s.w, y: s.y + rand() * s.h, c: s.c });
+        else if (s.kind === 'circ') {
+          const a = rand() * 6.2832, r = Math.sqrt(rand()) * s.r;
+          pts.push({ x: s.cx + Math.cos(a) * r, y: s.cy + Math.sin(a) * r * 1.5, c: s.c });
+        } else {
+          let u = rand(), v = rand();
+          if (u + v > 1) { u = 1 - u; v = 1 - v; }
+          pts.push({
+            x: s.a[0] + u * (s.b[0] - s.a[0]) + v * (s.c2[0] - s.a[0]),
+            y: s.a[1] + u * (s.b[1] - s.a[1]) + v * (s.c2[1] - s.a[1]),
+            c: s.c,
+          });
+        }
+      }
+    return { pts, lines: [] };
+  },
+};
+
+/* ─────────────────────────── scroll-driven figure ───────────────────────── */
+function figure(canvas) {
+  const build = FIGS[canvas.dataset.fig];
+  if (!build) return;
+  const { pts, lines } = build();
+  const ctx = canvas.getContext('2d');
+  const rand = rng(97);
+  /* every point gets a scattered origin it resolves from */
+  for (const p of pts) {
+    p.ox = p.x + (rand() - 0.5) * 0.85;
+    p.oy = p.y + (rand() - 0.5) * 0.7;
+    p.lag = 0.55 + rand() * 0.45;
+    p.ph = rand() * 6.2832;
+  }
+
+  let W = 0, H = 0;
+  const size = () => {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = canvas.getBoundingClientRect().width || 600;
+    H = Math.round(W * 0.56);
+    canvas.style.height = H + 'px';
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  size();
+  addEventListener('resize', () => { size(); draw(0); });
+
+  let P = pal();
+  new MutationObserver(() => { P = pal(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  const col = c => [P.dim, P.accent, P.bad, P.warn][c] || P.dim;
+
+  /* progress: 0 as the figure enters from the bottom, 1 once it is settled */
+  function progress() {
+    const b = canvas.getBoundingClientRect();
+    const p = 1 - (b.top - innerHeight * 0.25) / (innerHeight * 0.72);
+    return Math.max(0, Math.min(1, p));
+  }
+
+  let raf = 0, live = false;
+  function draw(now) {
+    const t = (now || 0) / 1000;
+    const g = RM ? 1 : progress();
+    ctx.clearRect(0, 0, W, H);
+
+    /* the figure's own ruling, fading in with the data */
+    ctx.strokeStyle = P.rule;
+    ctx.globalAlpha = 0.5 * g;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 1; i < 6; i++) {
+      ctx.moveTo(0, (H * i) / 6); ctx.lineTo(W, (H * i) / 6);
+      ctx.moveTo((W * i) / 6, 0); ctx.lineTo((W * i) / 6, H);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    for (const p of pts) {
+      const k = Math.max(0, Math.min(1, (g - (1 - p.lag)) / p.lag));
+      const e = k * k * (3 - 2 * k);
+      const drift = RM ? 0 : (1 - e) * Math.sin(t * 1.4 + p.ph) * 0.012;
+      const x = (p.ox + (p.x - p.ox) * e + drift) * W;
+      const y = (p.oy + (p.y - p.oy) * e) * H;
+      ctx.fillStyle = col(p.c);
+      ctx.globalAlpha = 0.14 + e * 0.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.15, 0, 6.2832);
+      ctx.fill();
+    }
+
+    /* trend lines draw themselves once the cloud has mostly resolved */
+    const lg = Math.max(0, (g - 0.55) / 0.45);
+    if (lg > 0.01) {
+      for (const l of lines) {
+        ctx.strokeStyle = col(l.c);
+        ctx.globalAlpha = lg * 0.95;
+        ctx.lineWidth = l.w || 2;
+        ctx.setLineDash(l.dash || []);
+        ctx.beginPath();
+        ctx.moveTo(l.x0 * W, l.y0 * H);
+        ctx.lineTo(l.x0 * W + (l.x1 - l.x0) * W * lg, l.y0 * H + (l.y1 - l.y0) * H * lg);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    if (live) raf = requestAnimationFrame(draw);
+  }
+
+  if (RM) { draw(0); return; }
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !live) { live = true; raf = requestAnimationFrame(draw); }
+    else if (!e.isIntersecting && live) { live = false; cancelAnimationFrame(raf); }
+  }), { threshold: 0 }).observe(canvas);
+  draw(0);                                  // paint once even if the observer never fires
+  setTimeout(() => { if (!live) draw(0); }, 1200);
+}
+
+/* ─────────────────────────────── page motion ────────────────────────────── */
+function reveal() {
   if (RM) return;
   document.documentElement.classList.add('anim-on');
-  const io = new IntersectionObserver(es => {
-    es.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -10% 0px', threshold: 0.06 });
   document.querySelectorAll('[data-reveal]').forEach(el => {
     if (el.getBoundingClientRect().top < innerHeight) el.classList.add('seen');
     else io.observe(el);
   });
-  // hard safety net: never let a missed callback hide real content
   setTimeout(() => document.querySelectorAll('[data-reveal]')
     .forEach(el => el.classList.add('seen')), 4000);
 }
 
-/* progress rail that fills as the story scrolls */
-function scrollRail() {
-  const rail = document.getElementById('rail');
-  if (!rail) return;
+function rail() {
+  const r = document.getElementById('rail');
+  if (!r) return;
   const on = () => {
     const h = document.documentElement.scrollHeight - innerHeight;
-    rail.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
+    r.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
   };
   addEventListener('scroll', on, { passive: true });
   on();
 }
 
-/* the pipeline diagram lights up stage by stage as it enters view */
-function pipelineRun() {
-  const wrap = document.getElementById('pipe');
+/* the pipeline ladder lights rung by rung — with a scroll fallback, because a
+   throttled observer must never leave the sequence unplayed */
+function ladder() {
+  const wrap = document.getElementById('ladder');
   if (!wrap) return;
-  const stages = [...wrap.querySelectorAll('[data-stage]')];
+  const rungs = [...wrap.querySelectorAll('.rung')];
   let played = false;
   const play = () => {
     if (played) return;
     played = true;
-    if (RM) { stages.forEach(s => s.classList.add('lit')); return; }
-    stages.forEach((s, i) => setTimeout(() => s.classList.add('lit'), i * 300));
+    if (RM) return rungs.forEach(r => r.classList.add('lit'));
+    rungs.forEach((r, i) => setTimeout(() => r.classList.add('lit'), i * 260));
   };
-  // Same rule as every other reveal here: the observer is the nice path, not the
-  // only path. If it is throttled or never fires, the sequence still runs.
   const io = new IntersectionObserver(es => {
     if (es.some(e => e.isIntersecting)) { play(); io.disconnect(); }
   }, { rootMargin: '0px 0px -20% 0px', threshold: 0 });
@@ -235,97 +426,33 @@ function pipelineRun() {
   }, { passive: true });
 }
 
-/* ─────────────────────────── segmentation demo ──────────────────────────── */
-/* Draws the same shapes twice — raw, then with region tint and boundaries —
-   and wipes between them, so the segmentation idea reads without an upload. */
-function segDemo(canvas) {
-  const ctx = canvas.getContext('2d');
-  const W = 520, H = 300;
-  const dpr = Math.min(2, devicePixelRatio || 1);
-  canvas.width = W * dpr; canvas.height = H * dpr;
-  ctx.scale(dpr, dpr);
-
-  const shapes = [
-    { kind: 'rect', x: 40, y: 60, w: 150, h: 170, fill: '#c8563f', tint: '#17a89b' },
-    { kind: 'circle', cx: 300, cy: 120, r: 68, fill: '#3f7fc8', tint: '#e0705f' },
-    { kind: 'tri', pts: [[250, 275], [380, 190], [455, 270]], fill: '#c8a33f', tint: '#6272e8' },
-  ];
-
-  function paint(t) {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#14181b'; ctx.fillRect(0, 0, W, H);
-    const wipe = W * t;
-
-    for (const s of shapes) {
-      // base pass
-      ctx.save();
-      ctx.beginPath();
-      if (s.kind === 'rect') ctx.rect(s.x, s.y, s.w, s.h);
-      if (s.kind === 'circle') ctx.arc(s.cx, s.cy, s.r, 0, 6.2832);
-      if (s.kind === 'tri') { ctx.moveTo(...s.pts[0]); s.pts.slice(1).forEach(p => ctx.lineTo(...p)); ctx.closePath(); }
-      ctx.fillStyle = s.fill; ctx.fill();
-      // segmented pass, revealed by the wipe
-      ctx.clip();
-      ctx.beginPath(); ctx.rect(0, 0, wipe, H);
-      ctx.fillStyle = s.tint; ctx.globalAlpha = 0.5; ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.restore();
-
-      // boundary, drawn only on the segmented side
-      ctx.save();
-      ctx.beginPath(); ctx.rect(0, 0, wipe, H); ctx.clip();
-      ctx.beginPath();
-      if (s.kind === 'rect') ctx.rect(s.x, s.y, s.w, s.h);
-      if (s.kind === 'circle') ctx.arc(s.cx, s.cy, s.r, 0, 6.2832);
-      if (s.kind === 'tri') { ctx.moveTo(...s.pts[0]); s.pts.slice(1).forEach(p => ctx.lineTo(...p)); ctx.closePath(); }
-      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.restore();
-    }
-
-    // the wipe edge itself
-    if (t > 0.001 && t < 0.999) {
-      ctx.fillStyle = 'rgba(255,255,255,.55)';
-      ctx.fillRect(wipe - 1, 0, 2, H);
-    }
-    ctx.font = '600 11px "JetBrains Mono", monospace';
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    ctx.fillText('RAW', 14, 24);
-    ctx.textAlign = 'right';
-    ctx.fillText('SEGMENTED', W - 14, 24);
-    ctx.textAlign = 'left';
-  }
-
-  if (RM) { paint(1); return; }
-  let t0 = 0;
-  const loop = now => {
-    if (!t0) t0 = now;
-    const p = ((now - t0) / 4200) % 1;
-    const tri = p < 0.5 ? p * 2 : 2 - p * 2;      // sweep out and back
-    paint(tri * tri * (3 - 2 * tri));
-    requestAnimationFrame(loop);
+/* hero command block: switch harness, copy the line */
+function commandBlock() {
+  const tabs = [...document.querySelectorAll('.l-cmd-tabs button')];
+  const out = document.getElementById('cmd-text');
+  const copy = document.getElementById('cmd-copy');
+  if (!tabs.length || !out) return;
+  const set = b => {
+    tabs.forEach(x => x.setAttribute('aria-selected', x === b));
+    out.textContent = b.dataset.cmd;
   };
-  requestAnimationFrame(loop);
+  tabs.forEach(b => b.onclick = () => set(b));
+  set(tabs[0]);
+  if (copy) copy.onclick = async () => {
+    const was = copy.innerHTML;
+    try { await navigator.clipboard.writeText(out.textContent); } catch (e) { return; }
+    copy.textContent = 'copied';
+    setTimeout(() => { copy.innerHTML = was; }, 1400);
+  };
 }
 
-/* ───────────────────────────── connector flow ───────────────────────────── */
-/* Packets travel along the SVG paths from each source into the core, then out to
-   the MCP clients. Pure SVG + CSS offset-path, no library. */
-function connectorFlow() {
-  document.querySelectorAll('.flow-path').forEach((p, i) => {
-    const len = p.getTotalLength();
-    p.style.setProperty('--len', len);
-    p.style.animationDelay = (i * 0.18) + 's';
-  });
-}
-
-/* ──────────────────────────────── boot ──────────────────────────────────── */
 addEventListener('DOMContentLoaded', () => {
   const hero = document.getElementById('hero-canvas');
   if (hero) heroField(hero);
-  const seg = document.getElementById('seg-canvas');
-  if (seg) segDemo(seg);
-  scrollReveal();
-  scrollRail();
-  pipelineRun();
-  connectorFlow();
+  document.querySelectorAll('canvas[data-fig]').forEach(figure);
+  reveal();
+  rail();
+  ladder();
+  commandBlock();
 });
+})();

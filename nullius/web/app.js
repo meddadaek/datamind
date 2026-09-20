@@ -1194,10 +1194,15 @@ function wireDrop(zone, field, handler) {
 }
 wireDrop(drop, input, analyseFile);
 
-/* hero buttons scroll to the upload block rather than opening a dialog on top
-   of a page the visitor has not read yet */
-if ($('#hero-start')) $('#hero-start').onclick = () =>
-  $('#start').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+/* Top-bar links scroll the visitor to the relevant section rather than opening a
+   dialog on top of a page they have not read yet. */
+const jump = sel => () => {
+  const el = $(sel);
+  if (el) el.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+};
+[['#nav-how', '#sec-how'], ['#nav-model', '#sec-model'], ['#nav-start', '#start']]
+  .forEach(([btn, target]) => { if ($(btn)) $(btn).onclick = jump(target); });
+if ($('#hero-start')) $('#hero-start').onclick = jump('#start');
 if ($('#hero-sample')) $('#hero-sample').onclick = () => $('#try-sample').click();
 
 $('#try-sample').onclick = async () => {

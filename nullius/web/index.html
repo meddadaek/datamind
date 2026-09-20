@@ -7,8 +7,8 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="/static/app.css?v=11">
-<link rel="stylesheet" href="/static/landing.css?v=11">
+<link rel="stylesheet" href="/static/app.css?v=15">
+<link rel="stylesheet" href="/static/landing.css?v=15">
 <script>
   try { const t = localStorage.getItem('dm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
@@ -17,311 +17,330 @@
 
 <!-- ═════════════════════════════ landing ═════════════════════════════ -->
 <section id="landing">
+  <div class="ruled" aria-hidden="true"></div>
   <div class="rail-wrap" aria-hidden="true"><i id="rail"></i></div>
 
-  <!-- ── hero ── -->
-  <header class="hero">
-    <canvas id="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-veil" aria-hidden="true"></div>
-    <div class="hero-inner">
-      <div class="brand rise" style="--d:0ms"><span class="mark"></span>Nullius
-        <span class="brand-tag">nullius in verba</span></div>
-
-      <h1 class="rise" style="--d:80ms">Your data is lying<br>
-        <span class="grad">to you.</span></h1>
-
-      <p class="lede rise" style="--d:170ms">Seven agents profile your file, argue about which
-        fixes are safe, and show you the two mistakes that quietly invert conclusions —
-        Simpson's paradox and target leakage. Your rows never leave this machine.</p>
-
-      <div class="hero-cta rise" style="--d:250ms">
-        <button class="btn big" id="hero-start">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
-          Analyse a file</button>
-        <button class="btn ghost big" id="hero-sample">See it on a broken file</button>
-      </div>
-
-      <div class="hero-stats rise" style="--d:330ms">
-        <div><b>0</b><span>rows sent to a model</span></div>
-        <div><b>25</b><span>whitelisted operations</span></div>
-        <div><b>&lt;2s</b><span>to profile 900 rows</span></div>
-        <div><b>100%</b><span>offline capable</span></div>
-      </div>
-    </div>
-    <div class="scroll-cue" aria-hidden="true"><span></span>how it works</div>
+  <header class="l-top">
+    <div class="l-brand"><span class="mark"></span>Nullius</div>
+    <nav>
+      <button class="l-link" id="nav-how">How it works</button>
+      <button class="l-link" id="nav-model">Do I need a model</button>
+      <button class="l-link boxed" id="nav-start">Analyse a file</button>
+    </nav>
   </header>
 
-  <!-- ── the problem ── -->
-  <section class="strip" data-reveal>
-    <div class="wrap-n">
-      <div class="eyebrow">The problem</div>
-      <h2 class="big-h">Auto-EDA tools test every pair of columns<br>
-        and show you all of it.</h2>
-      <p class="explain big-x">Twenty columns is a hundred and ninety tests. At the usual
-        threshold, roughly ten will look significant by pure chance. Most tools print those next
-        to the real findings with the same confident styling, and you cannot tell which is which.</p>
-      <div class="split">
-        <div class="card bad-card" data-reveal>
-          <h3>What you usually get</h3>
-          <div class="fake-rows">
-            <div><i style="width:88%"></i><span>55 correlations</span></div>
-            <div><i style="width:88%"></i><span>no correction</span></div>
-            <div><i style="width:88%"></i><span>no paradox check</span></div>
-          </div>
-          <p class="cap">A wall of coincidences, styled to look like insight.</p>
-        </div>
-        <div class="card good-card" data-reveal>
-          <h3>What Nullius gives you</h3>
-          <div class="fake-rows">
-            <div><i style="width:25%"></i><span>14 survive FDR</span></div>
-            <div><i style="width:25%"></i><span>41 discarded as noise</span></div>
-            <div><i style="width:25%"></i><span>1 paradox caught</span></div>
-          </div>
-          <p class="cap">Benjamini–Hochberg correction, then the reversal check nobody runs.</p>
-        </div>
+  <!-- ── hero ── -->
+  <div class="l-hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-fade" aria-hidden="true"></div>
+
+    <div class="eyebrow-m">Nullius in verba</div>
+    <h1 class="display">Take nobody&rsquo;s<br><span class="on">word for it.</span></h1>
+    <p class="sub">Seven agents check whether your data is telling the truth &mdash;
+      and your rows never leave this machine.</p>
+
+    <div class="l-cmd">
+      <div class="l-cmd-tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-cmd="python -m nullius.server">Web app</button>
+        <button role="tab" aria-selected="false" data-cmd="python -m nullius.cli clean data.csv --target revenue">CLI</button>
+        <button role="tab" aria-selected="false" data-cmd="python -m nullius.mcp_server">MCP server</button>
+      </div>
+      <div class="l-cmd-row">
+        <code id="cmd-text">python -m nullius.server</code>
+        <button id="cmd-copy" aria-label="Copy command">
+          <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="12" height="12" rx="2"/>
+            <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hero-meta">
+      <span><b>0</b> rows sent to a model</span>
+      <span><b>25</b> whitelisted operations</span>
+      <span><b>7</b> agents</span>
+      <span><b>100%</b> offline capable</span>
+    </div>
+
+    <div class="cue" aria-hidden="true"><s></s>scroll</div>
+  </div>
+
+  <!-- ── 01 the problem ── -->
+  <section class="l-sec" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[01]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">The problem</div>
+        <h2 class="display">Most tools hand you<br>coincidences.</h2>
+        <p class="copy">Twenty columns is a hundred and ninety tests. At the usual threshold,
+          roughly ten look significant by pure chance. Almost every auto-EDA tool prints those
+          beside the real findings, in the same confident styling, and <b>you cannot tell which
+          is which</b>.</p>
+      </div>
+      <figure class="figure" data-reveal>
+        <canvas data-fig="coincidence" aria-label="Fifty-five tested column pairs; fourteen survive correction"></canvas>
+        <figcaption><span>Fig. 01 &mdash; every pair tested</span>
+          <span><b class="hi">14</b> survive &middot; <b>41</b> discarded</span></figcaption>
+      </figure>
+      <div class="ev" data-reveal style="margin-top:16px">
+        <div class="ev-row"><span>Pairs tested on the sample file</span>
+          <div class="ev-bar"><i style="--v:1"></i></div><b>55</b></div>
+        <div class="ev-row"><span>Reported without correction</span>
+          <div class="ev-bar"><i style="--v:1"></i></div><b>55</b></div>
+        <div class="ev-row good"><span>Survive Benjamini&ndash;Hochberg</span>
+          <div class="ev-bar"><i style="--v:.254"></i></div><b>14</b></div>
+        <div class="ev-row good"><span>Paradoxes nobody else checks for</span>
+          <div class="ev-bar"><i style="--v:.05"></i></div><b>1</b></div>
       </div>
     </div>
   </section>
 
-  <!-- ── pipeline ── -->
-  <section class="strip alt" id="pipe">
-    <div class="wrap-n">
-      <div class="eyebrow" data-reveal>How it works</div>
-      <h2 class="big-h" data-reveal>Seven agents. One of them exists<br>to say no.</h2>
-      <p class="explain big-x" data-reveal>A profiler computes statistics in ordinary code. Agents
-        receive only those statistics and propose a plan drawn from a fixed whitelist. A critic
-        tries to block it. An executor — again ordinary code — applies whatever survives.</p>
-
-      <div class="pipe-grid">
-        <div class="stage" data-stage data-reveal>
-          <div class="stage-n">01</div><b>Ingestor</b>
-          <span>Encoding, delimiter, header row, junk rows above the header.</span>
-          <em class="stage-tag code">no model</em></div>
-        <div class="stage" data-stage data-reveal>
-          <div class="stage-n">02</div><b>Profiler</b>
-          <span>Distributions, missingness, outliers, candidate keys.</span>
-          <em class="stage-tag code">no model</em></div>
-        <div class="stage" data-stage data-reveal>
-          <div class="stage-n">03</div><b>Semantic typer</b>
-          <span>What a column <i>means</i>: email, IBAN, wilaya, currency, phone.</span>
-          <em class="stage-tag ai">model</em></div>
-        <div class="stage" data-stage data-reveal>
-          <div class="stage-n">04</div><b>Issue detector</b>
-          <span>Ranked defects, each carrying the evidence it fired on.</span>
-          <em class="stage-tag ai">model</em></div>
-        <div class="stage" data-stage data-reveal>
-          <div class="stage-n">05</div><b>Planner</b>
-          <span>Fixes, emitted only as names from a 25-operation whitelist.</span>
-          <em class="stage-tag ai">model</em></div>
-        <div class="stage critic" data-stage data-reveal>
-          <div class="stage-n">06</div><b>Critic</b>
-          <span>Blocks the planner. Can make a verdict stricter, never looser.</span>
-          <em class="stage-tag ai">model</em></div>
-        <div class="stage" data-stage data-reveal>
-          <div class="stage-n">07</div><b>Analyst</b>
-          <span>FDR-corrected relationships, paradox, leakage.</span>
-          <em class="stage-tag code">scipy</em></div>
+  <!-- ── 02 the reversal ── -->
+  <section class="l-sec" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[02]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">The reversal</div>
+        <h2 class="display">The chart points<br>the wrong way.</h2>
+        <p class="copy">Simpson&rsquo;s paradox is the most dangerous shape in analytics. Across
+          every row the trend climbs. Split the same rows by segment and it falls inside
+          <b>every single group</b>. The headline number does not merely understate the effect
+          &mdash; <span class="hi">it inverts it</span>. Nullius checks for this on every run.</p>
       </div>
+      <figure class="figure" data-reveal>
+        <canvas data-fig="paradox" aria-label="Two groups trending down while the overall line trends up"></canvas>
+        <figcaption><span>Fig. 02 &mdash; discount vs satisfaction</span>
+          <span>all rows <b>r = +0.77</b> &middot; within groups <b class="hi">&minus;0.75</b> and <b class="hi">&minus;0.70</b></span></figcaption>
+      </figure>
+    </div>
+  </section>
 
-      <div class="boundary-note" data-reveal>
-        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9.5 4.6-1 8-4.5 8-9.5V6l-8-3Z"/></svg>
-        <div><b>The agents never see a row.</b> They receive column statistics and masked samples.
-          Every outbound payload is scanned against a registry of raw values and the request
-          <em>raises</em> rather than sending if one appears.</div>
+  <!-- ── 03 the boundary ── -->
+  <section class="l-sec" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[03]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">The boundary</div>
+        <h2 class="display">The model never<br>sees a row.</h2>
+        <p class="copy">A profiler computes statistics in ordinary code. Only those statistics and
+          masked samples cross to the agents. Every outbound payload is scanned against a registry
+          of raw values from your file, and the request <b>raises rather than sending</b> if one
+          appears. It is not a policy &mdash; it is a line of code that throws.</p>
+      </div>
+      <figure class="figure" data-reveal>
+        <canvas data-fig="boundary" aria-label="Rows held behind a dashed boundary while summary statistics pass through"></canvas>
+        <figcaption><span>Fig. 03 &mdash; egress guard</span>
+          <span>rows <b>stay</b> &middot; statistics <b class="hi">cross</b></span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ── 04 the pipeline ── -->
+  <section class="l-sec" id="sec-how" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[04]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">How it works</div>
+        <h2 class="display">Seven agents. One exists<br>only to say no.</h2>
+        <p class="copy">The planner proposes fixes drawn from a fixed whitelist. A critic tries to
+          block them, and can only ever make a verdict <b>stricter, never looser</b>. Whatever
+          survives is applied by ordinary code that writes an audit log.</p>
+      </div>
+      <div class="ladder" id="ladder" data-reveal>
+        <div class="rung"><i>01</i><b>Ingestor</b><em>no model</em>
+          <span>Encoding, delimiter, header row, junk rows above the header.</span></div>
+        <div class="rung"><i>02</i><b>Profiler</b><em>no model</em>
+          <span>Distributions, missingness, outliers, candidate keys.</span></div>
+        <div class="rung"><i>03</i><b>Semantic typer</b><em class="ai">model</em>
+          <span>What a column means: email, IBAN, wilaya, currency, phone.</span></div>
+        <div class="rung"><i>04</i><b>Issue detector</b><em class="ai">model</em>
+          <span>Ranked defects, each carrying the evidence it fired on.</span></div>
+        <div class="rung"><i>05</i><b>Planner</b><em class="ai">model</em>
+          <span>Fixes emitted only as names from a 25-operation whitelist.</span></div>
+        <div class="rung stop"><i>06</i><b>Critic</b><em class="ai">blocks</em>
+          <span>Refuses to impute a column that is 77% empty. Refuses to drop a column that still carries information.</span></div>
+        <div class="rung"><i>07</i><b>Analyst</b><em>scipy</em>
+          <span>FDR-corrected relationships, paradox, leakage.</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ── do you need a model ── -->
-  <section class="strip" data-reveal>
-    <div class="wrap-n">
-      <div class="eyebrow">The honest answer</div>
-      <h2 class="big-h">Do you need an AI model? Mostly no.</h2>
-      <p class="explain big-x">Most tools in this space stop working without an API key. This one
-        does not, because the parts that must be correct are ordinary code. A model is an upgrade,
-        not a dependency — and the interface always tells you which one produced what you are
-        reading.</p>
-
-      <div class="need-grid">
-        <div class="card need" data-reveal>
-          <div class="need-h"><span class="pip off"></span>Works with no model</div>
+  <!-- ── 05 do you need a model ── -->
+  <section class="l-sec" id="sec-model" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[05]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">The honest answer</div>
+        <h2 class="display">Do you need a model?<br>Mostly no.</h2>
+        <p class="copy">Most tools in this space stop working without an API key. This one does
+          not, because the parts that must be correct are ordinary code. A model is an upgrade,
+          not a dependency &mdash; and the interface always tells you which one wrote what you
+          are reading.</p>
+      </div>
+      <div class="two" data-reveal>
+        <div class="slab">
+          <h3>Works with no model</h3><span class="tag">default &middot; no account &middot; no network</span>
           <ul>
-            <li>Ingestion, profiling, quality scoring</li>
+            <li>Ingestion, profiling and quality scoring</li>
             <li>Every cleaning operation and the audit log</li>
             <li>FDR-corrected relationships</li>
-            <li>Simpson's paradox detection</li>
+            <li>Simpson&rsquo;s paradox detection</li>
             <li>Target-leakage detection</li>
             <li>Image and video segmentation</li>
           </ul>
-          <p class="cap">This is the default. No account, no key, no network.</p>
         </div>
-        <div class="card need accent" data-reveal>
-          <div class="need-h"><span class="pip on"></span>Better with a model</div>
+        <div class="slab on">
+          <h3>Better with a model</h3><span class="tag">two free routes &middot; no payment card</span>
           <ul>
-            <li>Semantic column typing beyond the pattern rules</li>
-            <li>A written executive brief instead of assembled sentences</li>
-            <li>Ask&nbsp;your&nbsp;data — questions in plain language</li>
+            <li>Semantic typing beyond the pattern rules</li>
+            <li>A written brief instead of assembled sentences</li>
+            <li>Ask your data, in plain language</li>
             <li>Sharper reasons on each proposed fix</li>
           </ul>
-          <p class="cap">Two free routes, neither needs a payment card.</p>
-          <div class="model-routes">
+          <div class="route">
             <div><b>Ollama</b><span>Local. No account. Nothing leaves the machine.</span>
               <code>ollama pull qwen2.5:7b</code></div>
             <div><b>Hugging Face</b><span>Free tier, email-only signup.</span>
-              <code>Settings → Access Tokens</code></div>
+              <code>Settings &rarr; Access Tokens</code></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── connectors / MCP ── -->
-  <section class="strip alt" data-reveal>
-    <div class="wrap-n">
-      <div class="eyebrow">Connectors &amp; MCP</div>
-      <h2 class="big-h">Pull data in. Expose the tools out.</h2>
-      <p class="explain big-x">Load a table from anywhere you already have access to, and run the
-        whole pipeline as an MCP server so Claude, Cursor or any other client can profile and clean
-        through it.</p>
-
-      <div class="flow" data-reveal>
-        <svg class="flow-svg" viewBox="0 0 900 340" role="img"
-             aria-label="Data sources flowing into Nullius and out to MCP clients">
-          <defs>
-            <linearGradient id="fg" x1="0" x2="1">
-              <stop offset="0" stop-color="var(--accent)" stop-opacity="0"/>
-              <stop offset=".5" stop-color="var(--accent)" stop-opacity="1"/>
-              <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <g class="flow-lines" fill="none" stroke="var(--hair-strong)" stroke-width="1.4">
-            <path class="flow-path" d="M210 46 C330 46 330 170 400 170"/>
-            <path class="flow-path" d="M210 104 C330 104 330 170 400 170"/>
-            <path class="flow-path" d="M210 162 C330 162 330 170 400 170"/>
-            <path class="flow-path" d="M210 220 C330 220 330 170 400 170"/>
-            <path class="flow-path" d="M210 278 C330 278 330 170 400 170"/>
-            <path class="flow-path" d="M500 170 C570 170 570 76 690 76"/>
-            <path class="flow-path" d="M500 170 C570 170 570 170 690 170"/>
-            <path class="flow-path" d="M500 170 C570 170 570 264 690 264"/>
+  <!-- ── 06 connectors & MCP ── -->
+  <section class="l-sec" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[06]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">Connectors &amp; MCP</div>
+        <h2 class="display">Pull data in.<br>Expose the tools out.</h2>
+        <p class="copy">Load a table from anywhere you already have access to, and run the whole
+          pipeline as an MCP server so Claude, Cursor or any other harness can profile and clean
+          through it.</p>
+      </div>
+      <div class="wires" data-reveal>
+        <svg viewBox="0 0 880 300" role="img"
+             aria-label="Sources flowing into Nullius and out to MCP clients">
+          <g fill="none" stroke="var(--l-rule)" stroke-width="1.3">
+            <path class="wire" d="M196 40 C320 40 320 150 390 150"/>
+            <path class="wire" d="M196 95 C320 95 320 150 390 150"/>
+            <path class="wire" d="M196 150 C320 150 320 150 390 150"/>
+            <path class="wire" d="M196 205 C320 205 320 150 390 150"/>
+            <path class="wire" d="M196 260 C320 260 320 150 390 150"/>
+            <path class="wire" d="M490 150 C560 150 560 68 684 68"/>
+            <path class="wire" d="M490 150 C560 150 560 150 684 150"/>
+            <path class="wire" d="M490 150 C560 150 560 232 684 232"/>
           </g>
-          <rect x="400" y="132" width="100" height="76" rx="14" fill="var(--s1)"
-                stroke="var(--accent)" stroke-width="1.5"/>
-          <text x="450" y="165" text-anchor="middle" font-size="13" font-weight="700"
-                fill="var(--ink)" style="letter-spacing:-.02em">Data</text>
-          <text x="450" y="183" text-anchor="middle" font-size="13" font-weight="700"
-                fill="var(--accent)" style="letter-spacing:-.02em">Mind</text>
+          <rect x="390" y="116" width="100" height="68" rx="3"
+                fill="var(--l-panel-2)" stroke="var(--l-accent)" stroke-width="1.2"/>
+          <text x="440" y="155" text-anchor="middle" font-size="11" fill="var(--l-accent)"
+                font-family="Playfair Display SC, Georgia, serif" letter-spacing="1">NULLIUS</text>
+
+          <g font-family="JetBrains Mono, monospace" font-size="11" fill="var(--l-ink-2)">
+            <text x="0" y="44">Public URL</text>
+            <text x="0" y="99">Google Sheets</text>
+            <text x="0" y="154">SQLite</text>
+            <text x="0" y="209">PostgreSQL</text>
+            <text x="0" y="264">Hugging Face</text>
+            <text x="700" y="72">Claude</text>
+            <text x="700" y="154">Cursor</text>
+            <text x="700" y="236">Any MCP client</text>
+          </g>
         </svg>
-
-        <ul class="flow-col left">
-          <li><i class="lg" style="--c:#4b8bbe">▤</i><span>Public URL</span><em>csv · parquet · xlsx</em></li>
-          <li><i class="lg" style="--c:#0f9d58">⊞</i><span>Google Sheets</span><em>published link</em></li>
-          <li><i class="lg" style="--c:#8a5cf6">◈</i><span>SQLite</span><em>local file</em></li>
-          <li><i class="lg" style="--c:#336791">◐</i><span>PostgreSQL</span><em>connection string</em></li>
-          <li><i class="lg" style="--c:#ffcc4d">◉</i><span>Hugging Face</span><em>any dataset</em></li>
-        </ul>
-        <ul class="flow-col right">
-          <li><i class="lg" style="--c:#d97757">✳</i><span>Claude</span><em>desktop · code</em></li>
-          <li><i class="lg" style="--c:#22c3b2">▷</i><span>Cursor</span><em>stdio</em></li>
-          <li><i class="lg" style="--c:#7aa2f7">⌘</i><span>Any MCP client</span><em>7 tools exposed</em></li>
-        </ul>
-      </div>
-
-      <div class="mcp-tools" data-reveal>
-        <code>profile_dataset</code><code>clean_dataset</code><code>analyse_relationships</code>
-        <code>replay_recipe</code><code>segment_media</code><code>list_operations</code>
-        <code>list_connectors</code>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── segmentation ── -->
-  <section class="strip" data-reveal>
-    <div class="wrap-n">
-      <div class="eyebrow">Beyond tables</div>
-      <h2 class="big-h">Images and video, segmented locally,<br>then analysed as data.</h2>
-      <p class="explain big-x">Superpixels merged by colour in Lab space, then region geometry.
-        No weights to download, no account, no upload. Every region becomes a row — area, position,
-        shape, colour — so the same statistical machinery that reads your spreadsheets reads your
-        footage.</p>
-
-      <div class="seg-demo" data-reveal>
-        <canvas id="seg-canvas" aria-label="Segmentation demonstration"></canvas>
-        <div class="seg-side">
-          <div class="seg-stat"><b>4</b><span>regions found</span></div>
-          <div class="seg-stat"><b>1.2s</b><span>per image, offline</span></div>
-          <div class="seg-stat"><b>14</b><span>columns per region</span></div>
-          <p class="cap">A video is sampled frame by frame, so region count and coverage become a
-            time series — a flat line is a stable clip, a spike is a cut or something entering
-            frame.</p>
+        <div class="tools">
+          <code>profile_dataset</code><code>clean_dataset</code><code>analyse_relationships</code>
+          <code>replay_recipe</code><code>segment_media</code><code>list_operations</code>
+          <code>list_connectors</code>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ── upload ── -->
-  <section class="strip alt" id="start" data-reveal>
-    <div class="wrap-n narrow">
-      <div class="eyebrow">Start</div>
-      <h2 class="big-h">Give it something messy.</h2>
+  <!-- ── 07 beyond tables ── -->
+  <section class="l-sec" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[07]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">Beyond tables</div>
+        <h2 class="display">Images and video,<br>segmented locally.</h2>
+        <p class="copy">Superpixels merged by colour in Lab space, then region geometry. No weights
+          to download, no account, no upload. Every region becomes a row &mdash; area, position,
+          shape, colour &mdash; so the same statistical machinery that reads your spreadsheets
+          reads your footage.</p>
+      </div>
+      <figure class="figure" data-reveal>
+        <canvas data-fig="segment" aria-label="An image resolving into three labelled colour regions"></canvas>
+        <figcaption><span>Fig. 04 &mdash; colour-region segmentation</span>
+          <span><b class="hi">1.2s</b> per image &middot; <b>14</b> columns per region</span></figcaption>
+      </figure>
+    </div>
+  </section>
 
-      <div class="modes" id="modes" role="tablist">
+  <!-- ── close / upload ── -->
+  <section class="l-sec l-close" id="start" data-reveal>
+    <div class="l-in">
+      <div class="l-head">
+        <div class="eyebrow-m">Start</div>
+        <h2 class="display">Give it something messy.</h2>
+        <p class="copy">Nothing is uploaded anywhere. The original file is never overwritten, and
+          every decision is written to a recipe you can replay next month.</p>
+      </div>
+
+      <div class="modes" id="modes" role="tablist" style="justify-content:center;margin:0 auto 20px">
         <button role="tab" aria-selected="true" data-m="file">Data file</button>
         <button role="tab" aria-selected="false" data-m="media">Images &amp; video</button>
         <button role="tab" aria-selected="false" data-m="connect">Connect a source</button>
       </div>
 
-      <div class="pane" data-pane="file">
+      <div class="pane" data-pane="file" style="text-align:left">
         <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a data file">
           <input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.json,.parquet" hidden>
           <div class="drop-ico" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
               <path d="M24 31V9m0 0-7.5 7.5M24 9l7.5 7.5"/>
               <path d="M7 30v6a4 4 0 0 0 4 4h26a4 4 0 0 0 4-4v-6"/></svg>
           </div>
           <div class="drop-main">Drop a file here, or <u>browse</u></div>
-          <div class="drop-sub">CSV · TSV · Excel · JSON · Parquet — up to 200 MB</div>
+          <div class="drop-sub">CSV &middot; TSV &middot; Excel &middot; JSON &middot; Parquet</div>
         </div>
-        <div class="land-actions">
+        <div class="land-actions" style="justify-content:center">
           <button class="btn ghost" id="try-sample">Try a deliberately broken file</button>
           <label class="target-inline">Target column <span class="muted">(optional)</span>
             <input id="target" type="text" placeholder="e.g. revenue" spellcheck="false"></label>
         </div>
-        <p class="hint">Naming a target switches on the leakage detector — it hunts for columns that
-          secretly restate the answer you are trying to predict.</p>
       </div>
 
-      <div class="pane" data-pane="media" hidden>
+      <div class="pane" data-pane="media" hidden style="text-align:left">
         <div id="mdrop" class="drop" tabindex="0" role="button" aria-label="Choose an image or video">
           <input type="file" id="mfile" accept="image/*,video/*" hidden>
           <div class="drop-ico" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2"
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round">
-              <rect x="6" y="10" width="36" height="28" rx="4"/>
+              <rect x="6" y="10" width="36" height="28" rx="3"/>
               <circle cx="17" cy="20" r="3.5"/><path d="m8 33 10-9 7 6 6-5 9 8"/></svg>
           </div>
           <div class="drop-main">Drop an image or video, or <u>browse</u></div>
-          <div class="drop-sub">PNG · JPG · WebP · MP4 · MOV · WebM — segmented on this machine</div>
+          <div class="drop-sub">PNG &middot; JPG &middot; WebP &middot; MP4 &middot; MOV &middot; WebM</div>
         </div>
-        <div class="land-actions">
+        <div class="land-actions" style="justify-content:center">
           <label class="target-inline">Engine <select id="vengine"></select></label>
-          <label class="target-inline">Frames to sample
-            <input id="vframes" type="number" min="2" max="30" value="10" style="width:74px"></label>
+          <label class="target-inline">Frames
+            <input id="vframes" type="number" min="2" max="30" value="10" style="width:70px"></label>
         </div>
-        <p class="hint">Segmentation runs locally with no model download and no account.</p>
       </div>
 
-      <div class="pane" data-pane="connect" hidden>
+      <div class="pane" data-pane="connect" hidden style="text-align:left">
         <div class="conn-grid" id="conn-grid"></div>
-        <p class="hint">Every connector works without a payment card.</p>
       </div>
     </div>
   </section>
 
-  <footer class="land-foot">
-    <span><span class="mark"></span> Nullius</span>
-    <span class="muted">Python · Polars · FastAPI · scipy · scikit-image · vanilla JS.
-      No build step, no CDN, no telemetry.</span>
+  <footer class="l-foot">
+    <span>Nullius &mdash; nullius in verba</span>
+    <span>Python &middot; Polars &middot; FastAPI &middot; scipy &middot; scikit-image</span>
+    <span>No build step &middot; no CDN &middot; no telemetry</span>
   </footer>
 </section>
 
@@ -384,7 +403,7 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=11"></script>
-<script src="/static/landing.js?v=11"></script>
+<script src="/static/app.js?v=15"></script>
+<script src="/static/landing.js?v=15"></script>
 </body>
 </html>

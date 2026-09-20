@@ -446,6 +446,25 @@ function commandBlock() {
   };
 }
 
+/* One packet per connector wire. Each rides its own path via offset-path, so
+   the dot and the line can never fall out of sync. */
+function packets() {
+  const svg = document.querySelector('.wires svg');
+  if (!svg || RM) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  [...svg.querySelectorAll('.wire')].forEach((w, i) => {
+    const d = w.getAttribute('d');
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('r', '2.6');
+    dot.setAttribute('class', 'packet');
+    dot.setAttribute('cx', '0');
+    dot.setAttribute('cy', '0');
+    dot.style.offsetPath = `path('${d}')`;
+    dot.style.animationDelay = (i * 0.38) + 's';
+    svg.appendChild(dot);
+  });
+}
+
 addEventListener('DOMContentLoaded', () => {
   const hero = document.getElementById('hero-canvas');
   if (hero) heroField(hero);
@@ -454,5 +473,6 @@ addEventListener('DOMContentLoaded', () => {
   rail();
   ladder();
   commandBlock();
+  packets();
 });
 })();

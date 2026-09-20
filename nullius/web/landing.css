@@ -15,9 +15,28 @@
    throttled animation degrades to "no animation", never to "no content".
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@400;700&display=swap');
+/* font faces are declared once in app.css, which loads first */
 
+/* Three states, matching the dashboard: bare :root is light, the media query
+   covers the un-stamped system-dark case, and the attribute wins over both.
+   Before this the landing was dark-first while the dashboard followed the OS,
+   so a system-light visitor met a dark landing and a light dashboard. */
 :root{
+  --l-canvas:#f2f1ee;
+  --l-panel:#fbfaf8;
+  --l-panel-2:#ffffff;
+  --l-rule:#dedcd6;
+  --l-rule-soft:#e7e5e0;
+  --l-ink:#1a1b1c;
+  --l-ink-2:#5c6165;
+  --l-ink-3:#8a9095;
+  --l-accent:#0b7f76;
+  --l-accent-dim:#8fcac4;
+  --l-warn:#8f5406;
+  --l-bad:#a51f3c;
+  --cell:88px;              /* the ruled grid pitch */
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]){
   --l-canvas:#1b1c1d;
   --l-panel:#212223;
   --l-panel-2:#262728;
@@ -30,19 +49,20 @@
   --l-accent-dim:#1d7a72;
   --l-warn:#e0a44a;
   --l-bad:#ff6c86;
-  --cell:88px;              /* the ruled grid pitch */
-}
-:root[data-theme=light]{
-  --l-canvas:#f2f1ee;
-  --l-panel:#fbfaf8;
-  --l-panel-2:#ffffff;
-  --l-rule:#dedcd6;
-  --l-rule-soft:#e7e5e0;
-  --l-ink:#1a1b1c;
-  --l-ink-2:#5c6165;
-  --l-ink-3:#8a9095;
-  --l-accent:#0b7f76;
-  --l-accent-dim:#8fcac4;
+}}
+:root[data-theme=dark]{
+  --l-canvas:#1b1c1d;
+  --l-panel:#212223;
+  --l-panel-2:#262728;
+  --l-rule:#2e3031;
+  --l-rule-soft:#262829;
+  --l-ink:#d3d7da;
+  --l-ink-2:#9ba1a6;
+  --l-ink-3:#6e7479;
+  --l-accent:#2fd0bd;
+  --l-accent-dim:#1d7a72;
+  --l-warn:#e0a44a;
+  --l-bad:#ff6c86;
 }
 
 #landing{
@@ -302,3 +322,24 @@
   display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
   font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--l-ink-3);
   max-width:1000px;margin:0 auto}
+
+
+/* ── packets in flight ───────────────────────────────────────────────────
+   Dots that ride the connector paths, so the diagram reads as data actually
+   moving rather than as a static schematic. offset-path follows the same SVG
+   geometry as the wire, so the two can never drift apart. */
+.packet{fill:var(--l-accent);animation:travel 3.2s linear infinite}
+@keyframes travel{
+  0%{offset-distance:0%;opacity:0}
+  12%{opacity:1}
+  88%{opacity:1}
+  100%{offset-distance:100%;opacity:0}
+}
+@media (prefers-reduced-motion:reduce){.packet{display:none}}
+
+
+/* the landing lockup pulls the mark's colours from the landing token set */
+#landing .mark{color:var(--l-ink-3)}
+#landing{--brand-slash:var(--l-accent)}
+.l-brand{font-family:"Playfair Display SC","Playfair Display",Georgia,serif;
+  font-size:15px;letter-spacing:.2em;font-weight:400}

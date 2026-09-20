@@ -11,14 +11,24 @@
    exclusively for data severity so colour always means one thing.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Self-hosted so the design never depends on a network call. Latin subset
+   only, woff2, fetched from Google Fonts and served from /static/fonts. */
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url('/static/fonts/instrument-sans-400.woff2') format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url('/static/fonts/instrument-sans-500.woff2') format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url('/static/fonts/instrument-sans-600.woff2') format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url('/static/fonts/instrument-sans-700.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('/static/fonts/jetbrains-mono-400.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('/static/fonts/jetbrains-mono-500.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:600;font-display:swap;src:url('/static/fonts/jetbrains-mono-600.woff2') format('woff2')}
+@font-face{font-family:'Playfair Display SC';font-style:normal;font-weight:400;font-display:swap;src:url('/static/fonts/playfair-sc-400.woff2') format('woff2')}
+@font-face{font-family:'Playfair Display SC';font-style:normal;font-weight:700;font-display:swap;src:url('/static/fonts/playfair-sc-700.woff2') format('woff2')}
 
 /* ── tokens: light ───────────────────────────────────────────────────────── */
 :root{
-  --canvas:#f4f6f6;
-  --s1:#ffffff; --s2:#fafbfb; --s3:#eff2f2; --s4:#e7ebeb;
-  --hair:#e2e7e8; --hair-strong:#cfd7d8; --hair-soft:#edf1f1;
-  --ink:#0b1113; --ink-muted:#3a484d; --ink-subtle:#66757a; --ink-tertiary:#8e9b9f;
+  --canvas:#f2f1ee;
+  --s1:#fbfaf8; --s2:#ffffff; --s3:#eceae5; --s4:#e3e1da;
+  --hair:#dedcd6; --hair-strong:#c9c6be; --hair-soft:#e7e5e0;
+  --ink:#1a1b1c; --ink-muted:#3f4448; --ink-subtle:#5c6165; --ink-tertiary:#8a9095;
 
   --accent:#0b7f76; --accent-hover:#0a6d65; --accent-ink:#ffffff;
   --accent-soft:#dcefed; --accent-line:#8fcac4;
@@ -33,16 +43,16 @@
   /* spacing — 4px base */
   --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:24px; --sp6:32px; --sp7:48px;
   /* radius */
-  --r-xs:4px; --r-sm:6px; --r-md:8px; --r-lg:12px; --r-xl:16px; --r-pill:9999px;
+  --r-xs:2px; --r-sm:3px; --r-md:3px; --r-lg:4px; --r-xl:6px; --r-pill:9999px;
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme=light]){
-  --canvas:#08090a;
-  --s1:#0e1011; --s2:#141617; --s3:#1a1d1e; --s4:#212527;
-  --hair:#202426; --hair-strong:#2c3234; --hair-soft:#171a1b;
-  --ink:#f1f5f6; --ink-muted:#b6c1c4; --ink-subtle:#889499; --ink-tertiary:#5e696e;
+  --canvas:#1b1c1d;
+  --s1:#212223; --s2:#262728; --s3:#2a2c2d; --s4:#313334;
+  --hair:#2e3031; --hair-strong:#3a3d3e; --hair-soft:#262829;
+  --ink:#d3d7da; --ink-muted:#b0b6ba; --ink-subtle:#9ba1a6; --ink-tertiary:#6e7479;
 
-  --accent:#27c3b2; --accent-hover:#4ad6c6; --accent-ink:#04211f;
-  --accent-soft:#0d2b29; --accent-line:#1d5c56;
+  --accent:#2fd0bd; --accent-hover:#54ddcc; --accent-ink:#06231f;
+  --accent-soft:#12312e; --accent-line:#1d7a72;
 
   --ok:#38c98a; --ok-soft:#0d271b;
   --warn:#dfa04e; --warn-soft:#2b2011;
@@ -52,13 +62,13 @@
   --scrim:rgba(0,0,0,.6);
 }}
 :root[data-theme=dark]{
-  --canvas:#08090a;
-  --s1:#0e1011; --s2:#141617; --s3:#1a1d1e; --s4:#212527;
-  --hair:#202426; --hair-strong:#2c3234; --hair-soft:#171a1b;
-  --ink:#f1f5f6; --ink-muted:#b6c1c4; --ink-subtle:#889499; --ink-tertiary:#5e696e;
+  --canvas:#1b1c1d;
+  --s1:#212223; --s2:#262728; --s3:#2a2c2d; --s4:#313334;
+  --hair:#2e3031; --hair-strong:#3a3d3e; --hair-soft:#262829;
+  --ink:#d3d7da; --ink-muted:#b0b6ba; --ink-subtle:#9ba1a6; --ink-tertiary:#6e7479;
 
-  --accent:#27c3b2; --accent-hover:#4ad6c6; --accent-ink:#04211f;
-  --accent-soft:#0d2b29; --accent-line:#1d5c56;
+  --accent:#2fd0bd; --accent-hover:#54ddcc; --accent-ink:#06231f;
+  --accent-soft:#12312e; --accent-line:#1d7a72;
 
   --ok:#38c98a; --ok-soft:#0d271b;
   --warn:#dfa04e; --warn-soft:#2b2011;
@@ -82,7 +92,7 @@ body{
 }
 h1,h2,h3,h4{margin:0;font-weight:600;text-wrap:balance}
 h1{font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.042em;font-weight:700}
-h2{font-size:21px;line-height:1.2;letter-spacing:-.026em}
+h2{font-family:"Playfair Display SC","Playfair Display",Georgia,serif;font-weight:400;font-size:23px;line-height:1.14;letter-spacing:0}
 h3{font-size:15px;line-height:1.3;letter-spacing:-.014em}
 h4{font-size:13.5px;line-height:1.35;letter-spacing:-.01em}
 button,input{font:inherit;letter-spacing:inherit}
@@ -104,13 +114,13 @@ code{background:var(--s3);border:1px solid var(--hair);border-radius:var(--r-xs)
   border:3px solid transparent;background-clip:content-box}
 *::-webkit-scrollbar-thumb:hover{background:var(--ink-tertiary);background-clip:content-box}
 
-/* ── brand mark ──────────────────────────────────────────────────────────── */
-.mark{width:22px;height:22px;border-radius:var(--r-sm);flex:0 0 auto;position:relative;
-  background:var(--accent);display:inline-block;box-shadow:var(--lift)}
-.mark::before,.mark::after{content:"";position:absolute;left:5px;right:5px;height:2px;
-  border-radius:1px;background:var(--accent-ink);opacity:.9}
-.mark::before{top:6px}
-.mark::after{top:11px;right:9px;opacity:.55}
+/* ── brand mark ──────────────────────────────────────────────────────────
+   A graduated dial cut by a diagonal: the null symbol, an engraved instrument,
+   and a rising trend line being cancelled — which is the whole argument of the
+   product in one glyph. Inherits currentColor so it works on either ground. */
+:root{--brand-slash:var(--accent)}
+.mark{width:23px;height:23px;flex:0 0 auto;display:inline-block;color:var(--ink-subtle)}
+.mark svg{width:100%;height:100%;display:block}
 
 /* ── buttons ─────────────────────────────────────────────────────────────── */
 .btn{
@@ -189,7 +199,7 @@ code{background:var(--s3);border:1px solid var(--hair);border-radius:var(--r-xs)
 .topbar{
   position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;
   align-items:center;gap:var(--sp4);flex-wrap:wrap;padding:9px var(--sp5);
-  background:var(--canvas);border-bottom:1px solid var(--hair);height:54px;
+  background:var(--canvas);border-bottom:1px solid var(--hair);min-height:54px;
 }
 .tb-left{display:flex;align-items:center;gap:10px;min-width:0}
 .tb-file{font-size:13px;font-weight:600;letter-spacing:-.014em;overflow:hidden;
@@ -588,3 +598,21 @@ select{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r-m
 .card:hover,.kpi:hover{transform:translateY(-2px);border-color:var(--hair-strong)}
 .side button{transition:background .12s,color .12s,padding-left .16s cubic-bezier(.19,1,.22,1)}
 .side button:hover{padding-left:14px}
+
+
+/* ── top bar, narrow ──────────────────────────────────────────────────────
+   Below the sidebar breakpoint the bar carries too many controls for one row.
+   A fixed height previously made flex-wrap inert, so the controls overflowed
+   and overlapped the section nav. Drop the non-essential ones instead. */
+@media(max-width:880px){
+  .topbar{padding:8px var(--sp4);gap:8px}
+  .tb-meta{display:none}
+  .gradebox span{display:none}
+  .gradebox{padding:3px}
+  .aipill{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .side{top:0}
+}
+@media(max-width:560px){
+  .tb-right .btn.ghost{display:none}
+  .aipill{display:none}
+}

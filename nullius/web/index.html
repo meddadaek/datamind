@@ -6,8 +6,8 @@
 <title>Nullius — take nobody’s word for it</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
-<link rel="stylesheet" href="/static/app.css?v=19">
-<link rel="stylesheet" href="/static/landing.css?v=19">
+<link rel="stylesheet" href="/static/app.css?v=24">
+<link rel="stylesheet" href="/static/landing.css?v=24">
 <script>
   try { const t = localStorage.getItem('dm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
@@ -114,10 +114,108 @@
     </div>
   </section>
 
+  <!-- ── 03 worked example ── -->
+  <section class="l-sec" id="sec-example" data-reveal>
+    <div class="l-in">
+      <div class="sec-no">[03]</div>
+      <div class="l-head">
+        <div class="eyebrow-m">Worked example</div>
+        <h2 class="display">Watch it repair<br>a real file.</h2>
+        <p class="copy">These are actual rows from the sample file that ships with Nullius, and the
+          actual values it produced. Nothing here is illustrative &mdash; run
+          <code>nullius clean</code> on that file and you get exactly this.
+          <b>Scroll, and the cells repair themselves.</b></p>
+      </div>
+
+      <div class="wx" data-reveal>
+        <div class="wx-bar">
+          <span>messy_sales.csv</span>
+          <span><b>928</b> rows &middot; <b>16</b> cols &middot; quality
+            <b class="wx-b">84.8</b> <em>&rarr;</em> <b class="wx-g">98.1</b></span>
+        </div>
+        <div class="wx-scroll">
+          <table class="wx-t">
+            <thead><tr>
+              <th>customer_id</th><th>full_name</th><th>city</th><th>order_date</th>
+              <th>quantity</th><th>revenue</th><th>satisfaction</th>
+            </tr></thead>
+            <tbody>
+              <tr>
+                <td>CUS-10885</td>
+                <td class="fx" style="--i:0"><s>Sofiane&nbsp;Meddour</s><b>S.&nbsp;M.</b></td>
+                <td class="fx" style="--i:1"><s>&middot;annaba</s><b>Annaba</b></td>
+                <td class="fx" style="--i:2"><s>08.03.2024</s><b>2024-03-08</b></td>
+                <td>38</td><td>21264.95</td>
+                <td class="fx" style="--i:3"><s>N/A</s><b class="nul">&empty;</b></td>
+              </tr>
+              <tr>
+                <td>CUS-10550</td>
+                <td class="fx" style="--i:4"><s>Bilal&nbsp;Haddad</s><b>B.&nbsp;H.</b></td>
+                <td class="fx" style="--i:5"><s>oran&middot;</s><b>Oran</b></td>
+                <td>2025-12-27</td><td>27</td>
+                <td class="fx" style="--i:6"><s>20,313.45&nbsp;DA</s><b>20313.45</b></td>
+                <td>83.9</td>
+              </tr>
+              <tr>
+                <td>CUS-10778</td>
+                <td class="fx" style="--i:7"><s>&middot;Bilal&nbsp;Meddour&middot;</s><b>B.&nbsp;M.</b></td>
+                <td class="fx" style="--i:8"><s>B&eacute;ja&iuml;a</s><b>Bejaia</b></td>
+                <td class="fx" style="--i:9"><s>17/10/2024</s><b>2024-10-17</b></td>
+                <td>30</td><td>40078.51</td><td>69.9</td>
+              </tr>
+              <tr>
+                <td>CUS-10172</td>
+                <td class="fx" style="--i:10"><s>Karim&nbsp;Saidi</s><b>K.&nbsp;S.</b></td>
+                <td>Constantine</td><td>2024-02-02</td>
+                <td class="fx" style="--i:11"><s>&#1635;&#1639;</s><b>37</b></td>
+                <td class="fx" style="--i:12"><s>8,507.28&nbsp;DA</s><b>8507.28</b></td>
+                <td>76.4</td>
+              </tr>
+              <tr>
+                <td>CUS-10018</td>
+                <td class="fx" style="--i:13"><s>Nadia&nbsp;Cherif</s><b>N.&nbsp;C.</b></td>
+                <td>Constantine</td><td>2025-05-19</td>
+                <td class="fx bad" style="--i:14"><s>-31</s><b>held</b></td>
+                <td>12904.70</td><td>71.2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="wx-legend">
+          <span><i class="sw a"></i>whitespace and casing folded</span>
+          <span><i class="sw a"></i>accents folded &mdash; B&eacute;ja&iuml;a and Bejaia are one city</span>
+          <span><i class="sw a"></i>three date formats become one ISO type</span>
+          <span><i class="sw a"></i>currency and thousands separators stripped</span>
+          <span><i class="sw a"></i>Arabic-Indic digits become Western</span>
+          <span><i class="sw a"></i>personal data masked before export</span>
+          <span><i class="sw r"></i>impossible value &mdash; held for your approval, not silently changed</span>
+        </div>
+      </div>
+
+      <div class="wx-after" data-reveal>
+        <div class="wx-card">
+          <span class="eyebrow-m">Applied automatically</span><b class="wx-n">39</b>
+          <p>Safe, reversible fixes. Each one recorded in an audit log with its effect on row and
+            null counts.</p>
+        </div>
+        <div class="wx-card warn">
+          <span class="eyebrow-m">Held for you</span><b class="wx-n">10</b>
+          <p>Anything that deletes data or makes a judgement call waits, with a before-and-after
+            preview. The critic refused to impute a column that was 77% empty.</p>
+        </div>
+        <div class="wx-card acc">
+          <span class="eyebrow-m">Caught that you would have missed</span><b class="wx-n">1</b>
+          <p>A Simpson&rsquo;s paradox between discount and satisfaction &mdash; plus two leakage
+            findings, and 41 correlations discarded as noise.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ── 03 the boundary ── -->
   <section class="l-sec" data-reveal>
     <div class="l-in">
-      <div class="sec-no">[03]</div>
+      <div class="sec-no">[04]</div>
       <div class="l-head">
         <div class="eyebrow-m">The boundary</div>
         <h2 class="display">The model never<br>sees a row.</h2>
@@ -137,7 +235,7 @@
   <!-- ── 04 the pipeline ── -->
   <section class="l-sec" id="sec-how" data-reveal>
     <div class="l-in">
-      <div class="sec-no">[04]</div>
+      <div class="sec-no">[05]</div>
       <div class="l-head">
         <div class="eyebrow-m">How it works</div>
         <h2 class="display">Seven agents. One exists<br>only to say no.</h2>
@@ -167,7 +265,7 @@
   <!-- ── 05 do you need a model ── -->
   <section class="l-sec" id="sec-model" data-reveal>
     <div class="l-in">
-      <div class="sec-no">[05]</div>
+      <div class="sec-no">[06]</div>
       <div class="l-head">
         <div class="eyebrow-m">The honest answer</div>
         <h2 class="display">Do you need a model?<br>Mostly no.</h2>
@@ -207,17 +305,18 @@
     </div>
   </section>
 
-  <!-- ── 06 connectors & MCP ── -->
-  <section class="l-sec" data-reveal>
+  <!-- ── 07 connectors & MCP ── -->
+  <section class="l-sec" id="sec-mcp" data-reveal>
     <div class="l-in">
-      <div class="sec-no">[06]</div>
+      <div class="sec-no">[07]</div>
       <div class="l-head">
         <div class="eyebrow-m">Connectors &amp; MCP</div>
         <h2 class="display">Pull data in.<br>Expose the tools out.</h2>
         <p class="copy">Load a table from anywhere you already have access to, and run the whole
-          pipeline as an MCP server so Claude, Cursor or any other harness can profile and clean
-          through it.</p>
+          pipeline as an MCP server so your harness can profile, clean and analyse through it.
+          <b>Pick your client below and copy the config.</b></p>
       </div>
+
       <div class="wires" data-reveal>
         <svg viewBox="0 0 880 300" role="img"
              aria-label="Sources flowing into Nullius and out to MCP clients">
@@ -235,7 +334,6 @@
                 fill="var(--l-panel-2)" stroke="var(--l-accent)" stroke-width="1.2"/>
           <text x="440" y="155" text-anchor="middle" font-size="11" fill="var(--l-accent)"
                 font-family="Playfair Display SC, Georgia, serif" letter-spacing="1">NULLIUS</text>
-
           <g font-family="JetBrains Mono, monospace" font-size="11" fill="var(--l-ink-2)">
             <text x="0" y="44">Public URL</text>
             <text x="0" y="99">Google Sheets</text>
@@ -253,13 +351,124 @@
           <code>list_connectors</code>
         </div>
       </div>
+
+      <div class="mcp" data-reveal>
+        <div class="mcp-pick" id="mcp-pick" role="tablist" aria-label="MCP client">
+            <button role="tab" data-c="claude-desktop" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:#d97757" aria-hidden="true"><path d="M12 2.6 13.9 9l6.4-2.3-4.4 5.3 4.4 5.3L13.9 15 12 21.4 10.1 15l-6.4 2.3 4.4-5.3-4.4-5.3L10.1 9Z"/></svg>Claude Desktop</button>
+            <button role="tab" data-c="claude-code" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:#d97757" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m7.5 10 2.4 2.4-2.4 2.4M12.4 15.2h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Claude Code</button>
+            <button role="tab" data-c="cursor" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:#9b9b9b" aria-hidden="true"><path d="M12 2.2 21 7.3v9.4L12 21.8 3 16.7V7.3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12 21 7.3M12 12v9.8M12 12 3 7.3" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".65"/></svg>Cursor</button>
+            <button role="tab" data-c="vscode" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:#3c9ae0" aria-hidden="true"><path d="M17.6 2.6 8.2 11.4 4.3 8.5 2.4 9.6l3.4 2.4-3.4 2.4 1.9 1.1 3.9-2.9 9.4 8.8 4-1.9V4.5ZM17 7.4v9.2l-5.6-4.6Z"/></svg>VS Code</button>
+            <button role="tab" data-c="windsurf" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:#3fb984" aria-hidden="true"><path d="M12 2.4c4.3 3.9 6.6 8 6.6 11.6A6.6 6.6 0 0 1 12 21.6a6.6 6.6 0 0 1-6.6-7.6C5.4 10.4 7.7 6.3 12 2.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 8.6v9" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/></svg>Windsurf</button>
+            <button role="tab" data-c="zed" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" style="color:#8b7fd4" aria-hidden="true"><path d="M3.6 3.6h16.8v4.2L9.2 16.2h11.2v4.2H3.6v-4.2L14.8 7.8H3.6Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Zed</button>
+        </div>
+        <div class="mcp-box" id="mcp-box">
+          <div class="mcp-panel" data-c="claude-desktop">
+            <div class="mcp-head"><span>claude_desktop_config.json</span>
+              <button class="mcp-copy" aria-label="Copy configuration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>copy</em></button></div>
+            <pre class="mcp-code">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"nullius"</span>: {
+      <span class="k">"command"</span>: "python",
+      <span class="k">"args"</span>: ["-m", "nullius.mcp_server"]
+    }
+  }
+}</pre>
+          </div>
+          <div class="mcp-panel" data-c="claude-code" hidden>
+            <div class="mcp-head"><span>run in your terminal</span>
+              <button class="mcp-copy" aria-label="Copy configuration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>copy</em></button></div>
+            <pre class="mcp-code">claude mcp add nullius -- python -m nullius.mcp_server</pre>
+          </div>
+          <div class="mcp-panel" data-c="cursor" hidden>
+            <div class="mcp-head"><span>~/.cursor/mcp.json</span>
+              <button class="mcp-copy" aria-label="Copy configuration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>copy</em></button></div>
+            <pre class="mcp-code">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"nullius"</span>: {
+      <span class="k">"command"</span>: "python",
+      <span class="k">"args"</span>: ["-m", "nullius.mcp_server"]
+    }
+  }
+}</pre>
+          </div>
+          <div class="mcp-panel" data-c="vscode" hidden>
+            <div class="mcp-head"><span>.vscode/mcp.json</span>
+              <button class="mcp-copy" aria-label="Copy configuration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>copy</em></button></div>
+            <pre class="mcp-code">{
+  <span class="k">"servers"</span>: {
+    <span class="k">"nullius"</span>: {
+      <span class="k">"type"</span>: "stdio",
+      <span class="k">"command"</span>: "python",
+      <span class="k">"args"</span>: ["-m", "nullius.mcp_server"]
+    }
+  }
+}</pre>
+          </div>
+          <div class="mcp-panel" data-c="windsurf" hidden>
+            <div class="mcp-head"><span>~/.codeium/windsurf/mcp_config.json</span>
+              <button class="mcp-copy" aria-label="Copy configuration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>copy</em></button></div>
+            <pre class="mcp-code">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"nullius"</span>: {
+      <span class="k">"command"</span>: "python",
+      <span class="k">"args"</span>: ["-m", "nullius.mcp_server"]
+    }
+  }
+}</pre>
+          </div>
+          <div class="mcp-panel" data-c="zed" hidden>
+            <div class="mcp-head"><span>Zed settings.json</span>
+              <button class="mcp-copy" aria-label="Copy configuration">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                     stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><em>copy</em></button></div>
+            <pre class="mcp-code">{
+  <span class="k">"context_servers"</span>: {
+    <span class="k">"nullius"</span>: {
+      <span class="k">"command"</span>: {
+        <span class="k">"path"</span>: "python",
+        <span class="k">"args"</span>: ["-m", "nullius.mcp_server"]
+      }
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- ── 07 beyond tables ── -->
   <section class="l-sec" data-reveal>
     <div class="l-in">
-      <div class="sec-no">[07]</div>
+      <div class="sec-no">[08]</div>
       <div class="l-head">
         <div class="eyebrow-m">Beyond tables</div>
         <h2 class="display">Images and video,<br>segmented locally.</h2>
@@ -402,7 +611,7 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=19"></script>
-<script src="/static/landing.js?v=19"></script>
+<script src="/static/app.js?v=24"></script>
+<script src="/static/landing.js?v=24"></script>
 </body>
 </html>

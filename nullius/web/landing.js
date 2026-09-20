@@ -465,6 +465,37 @@ function packets() {
   });
 }
 
+
+/* ───────────────────────── MCP client picker ──────────────────────────────
+   The buttons and every config panel are static markup, so the section is fully
+   usable with no JavaScript at all: without it the Claude Desktop panel is
+   simply the one already showing. This only adds the switching and the copy
+   button. Building the markup here instead meant a stale or failed script left
+   an empty box - which is exactly what the client reported seeing. */
+function mcpPicker() {
+  const pick = document.getElementById('mcp-pick');
+  const box = document.getElementById('mcp-box');
+  if (!pick || !box) return;
+  const panels = [...box.querySelectorAll('.mcp-panel')];
+
+  [...pick.children].forEach(btn => btn.onclick = () => {
+    [...pick.children].forEach(b => b.setAttribute('aria-selected', b === btn));
+    panels.forEach(p => { p.hidden = p.dataset.c !== btn.dataset.c; });
+  });
+
+  panels.forEach(panel => {
+    const copy = panel.querySelector('.mcp-copy');
+    const code = panel.querySelector('.mcp-code');
+    if (!copy || !code) return;
+    copy.onclick = async () => {
+      const label = copy.querySelector('em');
+      try { await navigator.clipboard.writeText(code.textContent); } catch (e) { return; }
+      label.textContent = 'copied';
+      setTimeout(() => { label.textContent = 'copy'; }, 1500);
+    };
+  });
+}
+
 addEventListener('DOMContentLoaded', () => {
   const hero = document.getElementById('hero-canvas');
   if (hero) heroField(hero);
@@ -474,5 +505,6 @@ addEventListener('DOMContentLoaded', () => {
   ladder();
   commandBlock();
   packets();
+  mcpPicker();
 });
 })();

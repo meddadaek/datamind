@@ -343,3 +343,102 @@
 #landing{--brand-slash:var(--l-accent)}
 .l-brand{font-family:"Playfair Display SC","Playfair Display",Georgia,serif;
   font-size:15px;letter-spacing:.2em;font-weight:400}
+
+
+/* ── worked example ──────────────────────────────────────────────────────
+   Real rows from the bundled sample, showing their real repaired values. Each
+   defective cell holds both states; the raw value is struck through and the
+   clean one fades in, staggered by --i so the table appears to repair itself
+   left to right as the section is read. */
+.wx{grid-column:2;border:1px solid var(--l-rule);border-radius:3px;overflow:hidden;
+  background:color-mix(in srgb,var(--l-panel) 55%,transparent)}
+@media(max-width:720px){.wx,.wx-after{grid-column:1}}
+.wx-bar{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:11px 16px;border-bottom:1px solid var(--l-rule);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--l-ink-3)}
+.wx-bar b{color:var(--l-ink-2);font-weight:500}
+.wx-bar .wx-b{color:var(--l-bad)} .wx-bar .wx-g{color:var(--l-accent)}
+.wx-bar em{font-style:normal;color:var(--l-ink-3)}
+.wx-scroll{overflow-x:auto}
+.wx-t{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.wx-t th{text-align:left;padding:10px 14px;border-bottom:1px solid var(--l-rule);
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--l-ink-3);font-weight:500}
+.wx-t td{padding:11px 14px;border-bottom:1px solid var(--l-rule-soft);color:var(--l-ink-2)}
+.wx-t tbody tr:last-child td{border-bottom:0}
+.wx-t .fx{position:relative}
+.wx-t .fx s{color:var(--l-bad);text-decoration-thickness:1px}
+.wx-t .fx b{display:block;color:var(--l-accent);font-weight:500}
+.wx-t .fx.bad b{color:var(--l-warn)}
+.wx-t .fx b.nul{color:var(--l-ink-3)}
+/* Repaired state.
+
+   `both` fill was wrong here: it applies the from-state during the delay, so a
+   browser that throttles animations (background tab, low-power mode, a frozen
+   compositor) left the repaired values sitting at opacity 0 - invisible. That
+   is the precise failure this file's motion rule exists to prevent.
+
+   So: `forwards` only, and the clean value animates by transform alone. Before
+   its turn an element carries no animation styles at all, which means its
+   resting state is its natural, fully visible one. Frozen animation degrades to
+   "no animation", never to "no content". */
+.anim-on .wx.seen .fx s{animation:wxRaw .5s ease calc(var(--i) * 90ms) forwards}
+.anim-on .wx.seen .fx b{animation:wxNew .5s cubic-bezier(.19,1,.22,1)
+  calc(var(--i) * 90ms + 110ms) forwards}
+@keyframes wxRaw{to{opacity:.3}}
+@keyframes wxNew{from{transform:translateY(-4px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .anim-on .wx.seen .fx s{animation:none;opacity:.3}
+  .anim-on .wx.seen .fx b{animation:none}
+}
+.wx-legend{display:grid;gap:7px 20px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+  padding:14px 16px;border-top:1px solid var(--l-rule);font-size:11.5px;color:var(--l-ink-3)}
+.wx-legend span{display:flex;align-items:center;gap:9px}
+.sw{width:7px;height:7px;border-radius:1px;flex:0 0 auto}
+.sw.a{background:var(--l-accent)} .sw.r{background:var(--l-warn)}
+.wx-after{grid-column:2;display:grid;gap:14px;margin-top:16px;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.wx-card{border:1px solid var(--l-rule);border-left:2px solid var(--l-ink-3);
+  border-radius:3px;padding:16px;background:color-mix(in srgb,var(--l-panel) 55%,transparent)}
+.wx-card.warn{border-left-color:var(--l-warn)}
+.wx-card.acc{border-left-color:var(--l-accent)}
+.wx-n{display:block;font-family:"Playfair Display SC","Playfair Display",Georgia,serif;
+  font-size:34px;line-height:1;color:var(--l-ink);margin:8px 0 8px}
+.wx-card.acc .wx-n{color:var(--l-accent)}
+.wx-card p{margin:0;font-size:12px;color:var(--l-ink-3);line-height:1.55}
+
+/* ── MCP client picker ───────────────────────────────────────────────────── */
+.mcp{grid-column:2;margin-top:18px}
+@media(max-width:720px){.mcp{grid-column:1}}
+.mcp-pick{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));
+  margin-bottom:14px}
+.mcp-pick button{display:flex;align-items:center;gap:9px;padding:11px 13px;
+  border:1px solid var(--l-rule);border-radius:3px;cursor:pointer;font:inherit;font-size:12.5px;
+  color:var(--l-ink-2);background:color-mix(in srgb,var(--l-panel) 55%,transparent);
+  transition:border-color .16s ease,color .16s ease,transform .16s cubic-bezier(.19,1,.22,1)}
+.mcp-pick button:hover{border-color:var(--l-accent-dim);color:var(--l-ink);transform:translateY(-2px)}
+.mcp-pick button[aria-selected=true]{border-color:var(--l-accent);color:var(--l-ink);
+  background:color-mix(in srgb,var(--l-accent) 9%,transparent)}
+.mcp-pick svg{width:17px;height:17px;flex:0 0 auto}
+.mcp-box{border:1px solid var(--l-rule);border-radius:3px;overflow:hidden;
+  background:color-mix(in srgb,var(--l-panel) 70%,transparent)}
+.mcp-head{display:flex;justify-content:space-between;align-items:center;gap:14px;
+  padding:9px 14px;border-bottom:1px solid var(--l-rule);font-size:11px;color:var(--l-ink-3)}
+.mcp-head button{display:flex;align-items:center;gap:6px;background:none;border:0;
+  font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--l-ink-3);cursor:pointer;transition:color .15s ease}
+.mcp-head button:hover{color:var(--l-accent)}
+.mcp-head svg{width:13px;height:13px}
+.mcp-head em{font-style:normal}
+.mcp-code{margin:0;padding:16px;font-size:12.5px;line-height:1.7;color:var(--l-ink);
+  overflow-x:auto;white-space:pre;tab-size:2}
+.mcp-code .k{color:var(--l-accent)}
+.mcp-code .s{color:var(--l-ink-2)}
+
+/* one panel per client; all but the first carry [hidden] in the markup itself */
+.mcp-panel[hidden]{display:none}
+.mcp-copy{display:flex;align-items:center;gap:6px;background:none;border:0;font:inherit;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--l-ink-3);
+  cursor:pointer;transition:color .15s ease}
+.mcp-copy:hover{color:var(--l-accent)}
+.mcp-copy svg{width:13px;height:13px}
+.mcp-copy em{font-style:normal}

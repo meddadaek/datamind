@@ -6,8 +6,8 @@
 <title>Nullius — take nobody’s word for it</title>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
-<link rel="stylesheet" href="/static/app.css?v=27">
-<link rel="stylesheet" href="/static/landing.css?v=27">
+<link rel="stylesheet" href="/static/app.css?v=30">
+<link rel="stylesheet" href="/static/landing.css?v=30">
 <script>
   try { const t = localStorage.getItem('dm-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 </script>
@@ -297,9 +297,16 @@
           <div class="route">
             <div><b>Ollama</b><span>Local. No account. Nothing leaves the machine.</span>
               <code>ollama pull qwen2.5:7b</code></div>
-            <div><b>Hugging Face</b><span>Free tier, email-only signup.</span>
+            <div><b>Hugging Face</b><span>Free tier, email-only signup. No payment card.</span>
               <code>Settings &rarr; Access Tokens</code></div>
           </div>
+          <div class="connect-row">
+            <span class="connect-state" id="l-ai-state"><i class="led"></i>checking&hellip;</span>
+            <button class="l-link boxed" id="l-connect">Connect a model</button>
+          </div>
+          <p class="connect-note">Ollama is detected automatically. A Hugging Face token is
+            stored on this machine and used only for outbound requests you can see in the
+            audit log.</p>
         </div>
       </div>
     </div>
@@ -606,7 +613,7 @@
 </div>
 
 <div id="toast" class="toast" hidden></div>
-<script src="/static/app.js?v=27"></script>
-<script src="/static/landing.js?v=27"></script>
+<script src="/static/app.js?v=30"></script>
+<script src="/static/landing.js?v=30"></script>
 </body>
 </html>

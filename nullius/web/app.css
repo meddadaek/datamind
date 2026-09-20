@@ -393,33 +393,33 @@ svg{display:block;width:100%;height:auto;overflow:visible}
    real content permanently invisible. Transform-only entrances degrade to
    "no animation", never to "no content".
    ═══════════════════════════════════════════════════════════════════════════ */
-.js-anim .block.enter{animation:sectionIn .5s cubic-bezier(.2,.8,.2,1)}
-@keyframes sectionIn{from{transform:translateY(18px)}}
-.js-anim .block.enter .kpi,
-.js-anim .block.enter .card,
-.js-anim .block.enter .fix,
-.js-anim .block.enter .alert{animation:cardIn .45s cubic-bezier(.2,.8,.2,1)}
-.js-anim .block.enter .kpi:nth-child(2),.js-anim .block.enter .card:nth-child(2),
-.js-anim .block.enter .fix:nth-child(2),.js-anim .block.enter .alert:nth-child(2){animation-delay:.05s}
-.js-anim .block.enter .kpi:nth-child(3),.js-anim .block.enter .card:nth-child(3),
-.js-anim .block.enter .fix:nth-child(3),.js-anim .block.enter .alert:nth-child(3){animation-delay:.1s}
-.js-anim .block.enter .kpi:nth-child(4),.js-anim .block.enter .card:nth-child(4),
-.js-anim .block.enter .fix:nth-child(4),.js-anim .block.enter .alert:nth-child(4){animation-delay:.15s}
-@keyframes cardIn{from{transform:translateY(12px) scale(.99)}}
+.js-anim .block.in{animation:sectionIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes sectionIn{from{opacity:0;transform:translateY(24px)}}}
+.js-anim .block.in .kpi,
+.js-anim .block.in .card,
+.js-anim .block.in .fix,
+.js-anim .block.in .alert{animation:cardIn .45s cubic-bezier(.2,.8,.2,1)}
+.js-anim .block.in .kpi:nth-child(2),.js-anim .block.in .card:nth-child(2),
+.js-anim .block.in .fix:nth-child(2),.js-anim .block.in .alert:nth-child(2){animation-delay:.05s}
+.js-anim .block.in .kpi:nth-child(3),.js-anim .block.in .card:nth-child(3),
+.js-anim .block.in .fix:nth-child(3),.js-anim .block.in .alert:nth-child(3){animation-delay:.1s}
+.js-anim .block.in .kpi:nth-child(4),.js-anim .block.in .card:nth-child(4),
+.js-anim .block.in .fix:nth-child(4),.js-anim .block.in .alert:nth-child(4){animation-delay:.15s}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.985)}}}
 
 /* bars grow from the left; a frozen animation just shows the full bar */
 .bar>i{transform-origin:left center;animation:grow .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes grow{from{transform:scaleX(0)}}
 
 /* charts lift in as a whole rather than fading element by element */
-.js-anim .block.enter svg{animation:chartIn .55s cubic-bezier(.2,.8,.2,1)}
+.js-anim .block.in svg{animation:chartIn .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes chartIn{from{transform:translateY(10px)}}
 
 /* the dial is rendered at its final value, then swept by JS if motion is on */
 .dial{transition:stroke-dasharray .95s cubic-bezier(.2,.8,.2,1)}
 
 @media (prefers-reduced-motion:reduce){
-  .js-anim .block.enter,.js-anim .block.enter *,.bar>i{animation:none!important}
+  .js-anim .block.in,.js-anim .block.in *,.bar>i{animation:none!important}
   .dial{transition:none}
 }
 
@@ -686,3 +686,11 @@ select{background:var(--s1);border:1px solid var(--hair);border-radius:var(--r-m
 /* tables carry data, so they stay mono and tabular throughout */
 #app td,#app th{font-variant-numeric:tabular-nums}
 #app td{font-size:12px}
+
+/* the section marker draws in from the rule beside it */
+.js-anim .block.in>.sec-no{animation:noIn .5s ease .08s}
+@keyframes noIn{from{opacity:0;transform:translateX(-7px)}}
+/* tables and ladders arrive with the cards */
+.js-anim .block.in .scroll,
+.js-anim .block.in .ladder,
+.js-anim .block.in .wx{animation:cardIn .5s cubic-bezier(.19,1,.22,1)}

@@ -442,3 +442,15 @@
 .mcp-copy:hover{color:var(--l-accent)}
 .mcp-copy svg{width:13px;height:13px}
 .mcp-copy em{font-style:normal}
+
+/* the model connection belongs where the question is asked, not only in the app */
+.connect-row{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--l-rule)}
+.connect-state{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;
+  color:var(--l-ink-3)}
+.connect-state .led{width:7px;height:7px;border-radius:50%;background:var(--l-ink-3);
+  flex:0 0 auto}
+.connect-state.live{color:var(--l-accent)}
+.connect-state.live .led{background:var(--l-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--l-accent) 22%,transparent)}
+.connect-note{font-size:11.5px;color:var(--l-ink-3);line-height:1.55;margin:12px 0 0}

@@ -704,7 +704,7 @@ function observe() {
   // If this never fires the section is simply already visible.
   reveal = new IntersectionObserver(entries => {
     entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('enter'); reveal.unobserve(e.target); }
+      if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); }
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.02 });
 
@@ -712,11 +712,20 @@ function observe() {
     spy.observe(s);
     if (s.getBoundingClientRect().top < innerHeight) {
       s.style.animationDelay = (i * 0.06) + 's';   // stagger what is already on screen
-      s.classList.add('enter');
+      s.classList.add('in');
     } else {
       reveal.observe(s);
     }
   });
+
+  // The observer is the nice path, never the only one: a scroll listener catches
+  // anything it misses, and a timer guarantees every section is eventually
+  // marked. The entrance is additive, so a missed mark costs motion, not content.
+  const mark = () => secs.forEach(s => {
+    if (s.getBoundingClientRect().top < innerHeight * 0.92) s.classList.add('in');
+  });
+  addEventListener('scroll', mark, { passive: true });
+  setTimeout(() => secs.forEach(s => s.classList.add('in')), 6000);
 }
 
 /* The dial sweeps to its value; KPI figures count up. */
@@ -861,12 +870,12 @@ function vAI() {
     <p class="explain">Questions are answered from the profile and the statistics on this page.
     The model cannot read individual rows and is instructed to say so rather than guess.</p>
     <form class="asker" id="ask-form">
-      <input id="ask-q" placeholder="${live ? 'e.g. which column is least trustworthy, and why?'
-        : 'Connect a model to ask questions'}" ${live ? '' : 'disabled'} autocomplete="off">
-      <button class="btn" type="submit" ${live ? '' : 'disabled'}>Ask</button>
+      <input id="ask-q" placeholder="e.g. which column is least trustworthy, and why?"
+        autocomplete="off">
+      <button class="btn" type="submit">Ask</button>
     </form>
     <div class="chips">${suggestions.map(q =>
-      `<button data-ask="${esc(q)}" ${live ? '' : 'disabled'}>${esc(q)}</button>`).join('')}</div>
+      `<button data-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>
     <div id="qa-list">${QA.map(renderQA).join('')}</div>`;
 }
 
@@ -891,7 +900,8 @@ function renderQA(x) {
   return `<div class="qa"><div class="q">${esc(x.question)}</div>
     <div class="a">${esc(x.answer)}</div>
     ${(x.evidence || []).length ? `<ul>${x.evidence.map(e => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
-    <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+    <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      ${x.needsModel ? '<button class="btn sm" data-connect>Connect a model</button>' : ''}
       <span class="chip ${conf}">confidence ${esc(x.confidence || 'low')}</span>
       <span class="chip ${x.source === 'model' ? 'ok' : 'warn'}">${
         x.source === 'model' ? esc(x.model || 'model') : 'no model'}</span></div></div>`;
@@ -921,10 +931,26 @@ function wireAI() {
   if (form) form.onsubmit = e => { e.preventDefault(); askQuestion($('#ask-q').value.trim()); };
   $$('[data-ask]').forEach(b => b.onclick = () => askQuestion(b.dataset.ask));
   if ($('#ai-refresh')) $('#ai-refresh').onclick = () => { SUMMARY = null; loadSummary(true); };
+  $$('[data-connect]').forEach(b => b.onclick = () => openAiModal());
 }
 
 async function askQuestion(q) {
   if (!q) return;
+  // Without a model the field still takes the question and answers it honestly,
+  // rather than sitting disabled and reading as broken.
+  if (!AI || !AI.active || !AI.active.live) {
+    QA.unshift({
+      question: q, source: 'unavailable', confidence: 'low', needsModel: true, evidence: [],
+      answer: 'No model is connected, so this question cannot be answered. Everything else '
+        + 'on this page - the cleaning, the statistics, the paradox and leakage checks - is '
+        + 'computed by deterministic code and needs no model at all. Connect Ollama locally, '
+        + 'or paste a free Hugging Face token, to enable this.',
+    });
+    if ($('#qa-list')) $('#qa-list').innerHTML = QA.map(renderQA).join('');
+    if ($('#ask-q')) $('#ask-q').value = '';
+    wireAI();
+    return;
+  }
   QA.unshift({ question: q, pending: true });
   const host = $('#qa-list');
   if (host) host.innerHTML = QA.map(renderQA).join('');
@@ -1212,6 +1238,7 @@ const jump = sel => () => {
 [['#nav-how', '#sec-how'], ['#nav-model', '#sec-model'], ['#nav-start', '#start']]
   .forEach(([btn, target]) => { if ($(btn)) $(btn).onclick = jump(target); });
 if ($('#hero-start')) $('#hero-start').onclick = jump('#start');
+if ($('#l-connect')) $('#l-connect').onclick = () => openAiModal();
 if ($('#hero-sample')) $('#hero-sample').onclick = () => $('#try-sample').click();
 
 $('#try-sample').onclick = async () => {
@@ -1309,10 +1336,20 @@ let AI = null;
 async function paintAiPill() {
   try { AI = await post('/api/ai/status', { method: 'GET' }); }
   catch (e) { return; }
-  const a = AI.active, pill = $('#aipill');
-  pill.className = 'aipill' + (a.live ? ' live' : '');
-  pill.innerHTML = `<span class="led"></span>${esc(a.live ? a.label : 'No model')}`;
-  pill.title = a.live ? `${a.label} · ${a.model}` : a.detail;
+  const a = AI.active;
+  const pill = $('#aipill');
+  if (pill) {
+    pill.className = 'aipill' + (a.live ? ' live' : '');
+    pill.innerHTML = `<span class="led"></span>${esc(a.live ? a.label : 'No model')}`;
+    pill.title = a.live ? `${a.label} · ${a.model}` : a.detail;
+  }
+  // the landing carries the same status, next to the question it answers
+  const state = $('#l-ai-state');
+  if (state) {
+    state.className = 'connect-state' + (a.live ? ' live' : '');
+    state.innerHTML = `<i class="led"></i>${esc(a.live
+      ? a.label + (a.model ? ' · ' + a.model : '') : 'No model connected')}`;
+  }
 }
 
 $('#aipill').onclick = () => openAiModal();

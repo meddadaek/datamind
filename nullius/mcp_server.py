@@ -103,10 +103,13 @@ TOOLS = [profile_dataset, clean_dataset, analyse_relationships, replay_recipe,
 
 def main():
     try:
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer as Server      # SDK 2.x
     except ImportError:
-        raise SystemExit("MCP support needs the SDK:  pip install mcp")
-    app = FastMCP("nullius")
+        try:
+            from mcp.server.fastmcp import FastMCP as Server      # SDK 1.x
+        except ImportError:
+            raise SystemExit("MCP support needs the SDK:  pip install mcp")
+    app = Server("nullius")
     for fn in TOOLS:
         app.tool()(fn)
     app.run()
